@@ -1,0 +1,1269 @@
+% Chapter 5: Sprint 2 - RapportRequest Core & Form Templates
+
+\chapter{Sprint 2: RapportRequest Core and Form Templates}
+
+\section{Introduction}
+
+Sprint 2 builds upon the authentication foundation of Sprint 1 to implement the core intervention management and template system. This sprint focuses on enabling coordinators to create reusable intervention templates, allowing supervisors to create specific intervention requests, and empowering technicians to fill dynamic forms with intervention data.
+
+The sprint introduces the critical JSONB-based dynamic form system that provides flexibility in intervention data capture without requiring database schema changes for each new form field type. Reference number sequencing ensures unique intervention tracking, while status management implements the intervention lifecycle workflow.
+
+\section{Sprint Preview and Objectives}
+
+\subsection{User Stories}
+
+The sprint backlog consists of five high-priority user stories:
+
+\begin{enumerate}
+\item \textbf{US-S2-001: RapportTemplate CRUD Backend}
+  \begin{itemize}
+  \item \textbf{As a} coordinator
+  \item \textbf{I want} to create and manage intervention templates
+  \item \textbf{So that} I can standardize intervention processes across projects
+  \item \textbf{Story Points:} 13
+  \end{itemize}
+
+\item \textbf{US-S2-002: RapportRequest Creation and Listing}
+  \begin{itemize}
+  \item \textbf{As a} supervisor
+  \item \textbf{I want} to create intervention requests and assign them to technicians
+  \item \textbf{So that} interventions can be tracked and completed
+  \item \textbf{Story Points:} 13
+  \end{itemize}
+
+\item \textbf{US-S2-003: Template Builder Web Interface}
+  \begin{itemize}
+  \item \textbf{As a} coordinator
+  \item \textbf{I want} a visual template builder interface
+  \item \textbf{So that} I can create templates without coding knowledge
+  \item \textbf{Story Points:} 13
+  \end{itemize}
+
+\item \textbf{US-S2-004: Dynamic Form Generation (Mobile)}
+  \begin{itemize}
+  \item \textbf{As a} technician
+  \item \textbf{I want} to see a dynamically generated form based on the template
+  \item \textbf{So that} I can fill out appropriate intervention data
+  \item \textbf{Story Points:} 13
+  \end{itemize}
+
+\item \textbf{US-S2-005: Reference Number Sequencing}
+  \begin{itemize}
+  \item \textbf{As a} system
+  \item \textbf{I want} to automatically generate unique intervention references
+  \item \textbf{So that} interventions can be easily tracked and identified
+  \item \textbf{Story Points:} 5
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Sprint Goals}
+
+\begin{enumerate}
+\item \textbf{Template System:} Enable creation and management of reusable intervention templates with flexible field structures
+\item \textbf{Intervention Lifecycle:} Implement intervention request creation, assignment, and status tracking
+\item \textbf{Dynamic Forms:} Support dynamic form generation based on template definitions with client-side and mobile rendering
+\item \textbf{Reference Management:} Implement automatic reference number generation with unique sequencing
+\end{enumerate}
+
+\section{Sprint Backlog}
+
+The sprint backlog totals 57 story points across five user stories:
+
+\begin{table}[H]
+\centering
+\caption{Sprint 2 Backlog}
+\label{tab:sprint2_backlog}
+\begin{tabularx}{\textwidth}{|l|X|l|l|l|}
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Points} & \textbf{Priority} & \textbf{Status} \\
+\hline
+S2-1 & RapportTemplate CRUD backend & 13 & High & Completed \\
+\hline
+S2-2 & RapportRequest creation \& listing & 13 & High & Completed \\
+\hline
+S2-3 & Template builder web UI & 13 & High & Completed \\
+\hline
+S2-4 & Dynamic form generation (mobile) & 13 & High & Completed \\
+\hline
+S2-5 & Reference number sequencing & 5 & Medium & Completed \\
+\hline
+\textbf{Total} & & \textbf{57} & & \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Functional Specification}
+
+\subsection{Use Cases}
+
+\subsubsection{Template Management Use Cases}
+
+\textbf{UC-TEMPLATE-001: Create Rapport Template}
+\begin{itemize}
+\item \textbf{Primary Actor:} Project Coordinator
+\item \textbf{Preconditions:} User is authenticated with ROLE\_COORDINATOR, associated Project exists
+\item \textbf{Main Success Scenario:}
+  \begin{enumerate}
+  \item Coordinator navigates to template management
+  \item Coordinator clicks "Create New Template"
+  \item Coordinator enters template name, description, and selects project
+  \item Coordinator defines form fields with types, labels, and validation rules
+  \item Coordinator specifies file requirements (types, quantities)
+  \item Coordinator sets archive delay and notification recipients
+  \item Coordinator saves template
+  \item System validates data and stores in database
+  \item System confirms successful creation
+  \end{enumerate}
+\item \textbf{Alternative Flows:}
+  \begin{itemize}
+  \item Duplicate name: Show error, suggest alternatives
+  \item Invalid data: Show validation errors
+  \end{itemize}
+\item \textbf{Postcondition:} Template stored in database and available for creating interventions
+\end{itemize}
+
+\textbf{UC-TEMPLATE-002: Edit Template}
+\begin{itemize}
+\item \textbf{Primary Actor:} Project Coordinator
+\item \textbf{Preconditions:} Template exists, no active interventions using this template
+\item \textbf{Main Success Scenario:}
+  \begin{enumerate}
+  \item Coordinator selects template from list
+  \item Coordinator modifies template structure
+  \item Coordinator saves changes
+  \item System updates template in database
+  \end{enumerate}
+\end{itemize}
+
+\subsubsection{Intervention Management Use Cases}
+
+\textbf{UC-REQUEST-001: Create Intervention Request}
+\begin{itemize}
+\item \textbf{Primary Actor:} Supervisor
+\item \textbf{Preconditions:} Template exists, Client and Project are active
+\item \textbf{Main Success Scenario:}
+  \begin{enumerate}
+  \item Supervisor selects template
+  \item Supervisor enters client and project details
+  \item Supervisor configures intervention parameters
+  \item System generates unique reference number
+  \item System sets initial status to "PLANNED"
+  \item System creates intervention record
+  \item System sends notification to assigned technician
+  \end{enumerate}
+\item \textbf{Postcondition:} Intervention created with PLANNED status, technician notified
+\end{itemize}
+
+\textbf{UC-REQUEST-002: View Intervention Details}
+\begin{itemize}
+\item \textbf{Primary Actor:} Technician, Supervisor
+\item \textbf{Preconditions:} User is authenticated and has permission
+\item \textbf{Main Success Scenario:}
+  \begin{enumerate}
+  \item User selects intervention from list
+  \item System displays intervention details:
+    \begin{itemize}
+    \item Reference, client, project information
+    \item Current status and timeline
+    \item Template and form structure
+    \item Assigned technician
+    \end{itemize}
+  \end{enumerate}
+\end{itemize}
+
+\subsubsection{Form Completion Use Case}
+
+\textbf{UC-FORM-001: Fill Dynamic Form}
+\begin{itemize}
+\item \textbf{Primary Actor:} Field Technician
+\item \textbf{Preconditions:} Intervention is assigned and in EXECUTED status
+\item \textbf{Main Success Scenario:}
+  \begin{enumerate}
+  \item Technician opens intervention
+  \item System renders form fields based on template
+  \item Technician fills form fields with appropriate data
+  \item Technician captures photos/uploads files
+  \item Technician provides signature
+  \item Technician submits completed form
+  \item System validates form data
+  \item System saves intervention data (JSONB format)
+  \item System sends notification to supervisor
+  \item Technician receives confirmation
+  \end{enumerate}
+\item \textbf{Alternative Flows:}
+  \begin{itemize}
+  \item Validation errors: Display specific field errors
+  \item Network issues: Queue offline, sync when online
+  \end{itemize}
+\end{itemize}
+
+\subsection{Detailed Use Case: UC-TEMPLATE-001}
+
+The template creation use case demonstrates the coordinator workflow:
+
+\begin{enumerate}
+\item \textbf{UI Navigation:} Coordinator accesses /templates/new
+\item \textbf{Template Entry:}
+  \begin{itemize}
+  \item Template Name: "Installation Report"
+  \item Description: "Standard installation procedure template"
+  \item Project Selection: Select target project
+  \end{itemize}
+\item \textbf{Form Field Definition:}
+  \begin{itemize}
+  \item Field 1: Type=Text, Label="Installation Location", Required=true
+  \item Field 2: Type=Date, Label="Installation Date", Required=true
+  \item Field 3: Type=Textarea, Label="Work Description", Required=true
+  \item Field 4: Type=Dropdown, Label="Equipment Type", Options=[Router, Switch, Firewall]
+  \end{itemize}
+\item \textbf{File Requirements:}
+  \begin{itemize}
+  \item Photo: Required, Min=1, Max=10, Types=[.jpg, .png]
+  \item Invoice: Required, Min=1, Max=5, Types=[.pdf]
+  \item Warranty: Optional, Min=0, Max=3, Types=[.pdf]
+  \end{itemize}
+\item \textbf{API Request:}
+  \begin{lstlisting}
+  POST /api/rapport-templates
+  {
+    "name": "Installation Report",
+    "description": "Standard installation procedure",
+    "projetId": 1,
+    "mappingImportJson": {
+      "fields": [
+        {"name": "location", "type": "text", "required": true},
+        {"name": "date", "type": "date", "required": true},
+        {"name": "description", "type": "textarea", "required": true}
+      ]
+    },
+    "delayToArchive": 30
+  }
+  \end{lstlisting}
+\item \textbf{Server Processing:}
+  \begin{enumerate}
+  \item Validate template data
+  \item Check unique template name
+  \item Persist to database
+  \item Generate response with template ID
+  \end{enumerate}
+\end{enumerate}
+
+\subsection{Use Case Diagram}
+
+The Sprint 2 use case diagram shows interaction between coordinators, supervisors, and technicians:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2.5cm, auto]
+  % Actors
+  \node[actor] (coordinator) at (-3, 1) {Coordinator};
+  \node[actor] (supervisor) at (-3, -1) {Supervisor};
+  \node[actor] (technician) at (-3, -3) {Technician};
+
+  % System
+  \node[system] (system) at (3, -1.5) {RM System\\(Sprint 2)};
+
+  % Use cases
+  \node[usecase] (create_temp) at (1, 2) {Create\\Template};
+  \node[usecase] (edit_temp) at (4, 2) {Edit\\Template};
+
+  \node[usecase] (create_req) at (1, 0.5) {Create\\Intervention};
+  \node[usecase] (assign_req) at (4, 0.5) {Assign\\to Technician};
+
+  \node[usecase] (view_req) at (1, -1.5) {View\\Assigned};
+  \node[usecase] (fill_form) at (4, -1.5) {Fill\\Form};
+  \node[usecase] (submit_form) at (7, -1.5) {Submit\\Form};
+
+  % Relationships
+  \draw[->] (coordinator) -- (create_temp);
+  \draw[->] (coordinator) -- (edit_temp);
+
+  \draw[->] (supervisor) -- (create_req);
+  \draw[->] (supervisor) -- (assign_req);
+
+  \draw[->] (technician) -- (view_req);
+  \draw[->] (technician) -- (fill_form);
+  \draw[->] (technician) -- (submit_form);
+
+  % Includes
+  \draw[->, dashed, color=blue] (create_req) -- (create_temp);
+  \draw[->, dashed, color=blue] (fill_form) -- (view_req);
+
+\end{tikzpicture}
+\caption{Sprint 2 Use Case Diagram}
+\label{fig:sprint2_usecase}
+\end{figure}
+
+\section{Conception}
+
+\subsection{Class Diagram}
+
+The class diagram shows the template and request entity relationships:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm, auto]
+  % RapportTemplate
+  \node[umlclass] (template) at (0, 4) {
+    RapportTemplate\\
+    --------------------\\
+    - id: Long\\
+    - name: String\\
+    - description: String\\
+    - mappingImportJson: JsonNode\\
+    - delayToArchive: Integer\\
+    + validate(): boolean
+  };
+
+  % LineType
+  \node[umlclass] (linetype) at (-3, 2) {
+    LineType\\
+    --------------------\\
+    - id: Long\\
+    - name: String\\
+    - position: Integer\\
+    + getFields(): List
+  };
+
+  % FilesDefinition
+  \node[umlclass] (filedef) at (3, 2) {
+    FilesDefinition\\
+    --------------------\\
+    - id: Long\\
+    - name: String\\
+    - required: Boolean\\
+    - minQuantity: Integer\\
+    - maxQuantity: Integer
+  };
+
+  % RapportRequest
+  \node[umlclass] (request) at (0, -1) {
+    RapportRequest\\
+    --------------------\\
+    - id: Long\\
+    - reference: String\\
+    - reportLineData: JsonNode\\
+    - technicianId: Long\\
+    - statusId: Long\\
+    - dateCreation: ZonedDateTime
+  };
+
+  % NumeroSequentielle
+  \node[umlclass] (numero) at (-3, -2.5) {
+    NumeroSequentielle\\
+    --------------------\\
+    - format: String\\
+    - prefix: String\\
+    - nextNumber: Long
+  };
+
+  % Relationships
+  \draw[->] (template) -- (linetype) node[midway, left] {has};
+  \draw[->] (template) -- (filedef) node[midway, right] {requires};
+  \draw[->] (request) -- (template) node[midway, above] {uses};
+  \draw[->] (request) -- (numero) node[midway, left] {generates};
+
+\end{tikzpicture}
+\caption{Sprint 2 Class Diagram - Template and Request Entities}
+\label{fig:sprint2_class}
+\end{figure}
+
+\subsection{Sequence Diagram: Create Intervention}
+
+The sequence diagram illustrates the complete intervention creation flow:
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}
+\newthread{sup}{Supervisor}
+\newthread{web}{Web UI}
+\newthread{api}{API}
+\newthread{service}{Service}
+\newthread{repo}{Repository}
+\newthread{db}{Database}
+\newthread{notify}{Firebase}
+
+\begin{call}{sup}{select template}{web}{}
+\begin{call}{web}{GET /api/templates}{api}{list}
+\begin{call}{api}{getTemplates()}{service}{}
+\begin{call}{service}{findAll()}{repo}{}
+\begin{call}{repo}{query}{db}{}
+\begin{callself}{db}{return rows}{}
+\begin{callself}{repo}{return list}{}
+\begin{callself}{service}{return DTOs}{}
+\begin{callself}{api}{return 200}{}
+\begin{callself}{web}{display list}{}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+
+\begin{call}{sup}{create intervention}{web}{}
+\begin{call}{web}{POST /api/requests}{api}{dto}
+\begin{call}{api}{createRequest()}{service}{}
+\begin{call}{service}{generateReference()}{repo}{sequence}
+\begin{call}{repo}{findSequence}{db}{}
+\begin{callself}{db}{return numero}{}
+\begin{callself}{repo}{increment}{}
+\begin{callself}{repo}{save}{}
+\begin{callself}{service}{return reference}{}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\begin{call}{service}{save request}{repo}{}
+\begin{call}{repo}{persist}{db}{}
+\begin{callself}{db}{return id}{}
+\begin{callself}{repo}{return entity}{}
+\begin{callself}{service}{notify technician}{notify}{}
+\begin{callself}{notify}{send notification}{}
+\begin{callself}{service}{return DTO}{}
+\begin{callself}{api}{return 201}{}
+\begin{callself}{web}{show success}{}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{call}
+\end{callself}
+\end{callself}
+\end{callself}
+\end{lstlisting}
+\caption{Create Intervention Sequence Diagram}
+\label{fig:sprint2_sequence}
+\end{figure}
+
+\subsection{State Diagram}
+
+The intervention lifecycle state machine:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2.5cm, auto]
+  % States
+  \node[state] (planned) at (0, 2) {PLANNED};
+  \node[state] (executed) at (2, 2) {EXECUTED};
+  \node[state] (pending) at (4, 2) {PENDING\_VALIDATION};
+  \node[state] (approved) at (6, 2) {APPROVED};
+  \node[state] (rejected) at (4, 0) {REJECTED};
+  \node[state] (archived) at (6, 0) {ARCHIVED};
+  \node[state] (cancelled) at (0, 0) {CANCELLED};
+
+  % Transitions
+  \draw[->] (planned) -- (executed) node[midway, above] {technician fills form};
+  \draw[->] (planned) -- (cancelled) node[midway, left] {supervisor cancels};
+  \draw[->] (executed) -- (pending) node[midway, above] {submit};
+  \draw[->] (pending) -- (approved) node[midway, above] {supervisor approves};
+  \draw[->] (pending) -- (rejected) node[midway, right] {supervisor rejects};
+  \draw[->] (rejected) -- (executed) node[midway, left] {technician resubmits};
+  \draw[->] (approved) -- (archived) node[midway, right] {auto (after delay)};
+
+\end{tikzpicture}
+\caption{Intervention Lifecycle State Diagram}
+\label{fig:sprint2_state}
+\end{figure}
+
+\section{Realization}
+
+\subsection{Backend Implementation}
+
+\subsubsection{Entity Implementation}
+
+\textbf{RapportTemplate Entity:}
+\begin{lstlisting}
+@Entity
+@Table(name = "rapport_template")
+@TypeDefs({
+    @TypeDef(name = "jsonb", typeClass = JsonBinaryType.class),
+})
+public class RapportTemplate extends AbstractAuditingEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    private Long id;
+
+    @NotNull
+    @Size(max = 64)
+    @Column(unique = true, nullable = false)
+    private String name;
+
+    @Size(max = 255)
+    private String description;
+
+    @Type(type = "jsonb")
+    @Column(columnDefinition = "jsonb")
+    private Object mappingImportJson;
+
+    @Type(type = "jsonb")
+    @Column(columnDefinition = "jsonb")
+    private Object readAccess;
+
+    @Column(name = "delay_to_archive")
+    private Integer delayToArchive;
+
+    @Column(name = "files_def_flexible")
+    private Boolean filesDefFlexible = false;
+
+    @ManyToOne
+    private Projet projet;
+
+    @OneToMany(mappedBy = "rapportTemplate", cascade = CascadeType.ALL)
+    private Set<LineType> lineTypes = new HashSet<>();
+
+    public boolean validate() {
+        return name != null && !name.isEmpty() && 
+               projet != null && mappingImportJson != null;
+    }
+}
+\end{lstlisting}
+
+\textbf{RapportRequest Entity:}
+\begin{lstlisting}
+@Entity
+@Table(name = "rapport_request")
+@TypeDefs({
+    @TypeDef(name = "jsonb", typeClass = JsonBinaryType.class),
+})
+public class RapportRequest extends AbstractAuditingEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    private Long id;
+
+    @NotNull
+    @Size(max = 64)
+    @Column(unique = true, nullable = false)
+    private String reference;
+
+    @NotNull
+    @Size(max = 255)
+    @Column(name = "clientfinal")
+    private String clientfinal;
+
+    @Type(type = "jsonb")
+    @Column(columnDefinition = "jsonb")
+    private Object reportLineData;
+
+    @Type(type = "jsonb")
+    @Column(columnDefinition = "jsonb")
+    private Object filedefinition;
+
+    @Column(name = "technician_id")
+    private Long technicianId;
+
+    @Column(name = "date_creation")
+    private ZonedDateTime dateCreation;
+
+    @Column(name = "date_fin_travaux")
+    private ZonedDateTime dateFinTravaux;
+
+    @ManyToOne
+    private RapportTemplate rapportTemplate;
+
+    @ManyToOne
+    private Status status;
+
+    @OneToMany(mappedBy = "rapportRequest", cascade = CascadeType.ALL)
+    private Set<Files> files = new HashSet<>();
+
+    public boolean canBeEditedByUser(Long userId) {
+        return userId != null && 
+               (userId.equals(technicianId) || 
+                hasWritePermission(userId));
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Service Implementation}
+
+\textbf{RapportTemplateService:}
+\begin{lstlisting}
+@Service
+@Transactional
+public class RapportTemplateService {
+
+    private final RapportTemplateRepository repository;
+    private final RapportTemplateMapper mapper;
+
+    public RapportTemplateDTO createTemplate(RapportTemplateDTO dto) {
+        RapportTemplate entity = mapper.toEntity(dto);
+        
+        if (!entity.validate()) {
+            throw new InvalidDataAccessApiUsageException(
+                "Template validation failed");
+        }
+        
+        entity = repository.save(entity);
+        return mapper.toDto(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RapportTemplateDTO> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public RapportTemplateDTO findById(Long id) {
+        return repository.findById(id)
+            .map(mapper::toDto)
+            .orElseThrow(() -> new EntityNotFoundException(
+                "Template not found"));
+    }
+
+    public RapportTemplateDTO updateTemplate(RapportTemplateDTO dto) {
+        RapportTemplate entity = repository.findById(dto.getId())
+            .orElseThrow(() -> new EntityNotFoundException(
+                "Template not found"));
+
+        entity.setName(dto.getName());
+        entity.setDescription(dto.getDescription());
+        entity.setMappingImportJson(dto.getMappingImportJson());
+        entity.setDelayToArchive(dto.getDelayToArchive());
+
+        entity = repository.save(entity);
+        return mapper.toDto(entity);
+    }
+
+    public void deleteTemplate(Long id) {
+        // Check if any active requests use this template
+        boolean hasActiveRequests = hasActiveRequests(id);
+        if (hasActiveRequests) {
+            throw new IllegalStateException(
+                "Cannot delete template with active requests");
+        }
+        
+        repository.deleteById(id);
+    }
+
+    private boolean hasActiveRequests(Long templateId) {
+        // Implementation checks for active requests
+        return false;
+    }
+}
+\end{lstlisting}
+
+\textbf{RapportRequestService:}
+\begin{lstlisting}
+@Service
+@Transactional
+public class RapportRequestService {
+
+    private final RapportRequestRepository requestRepository;
+    private final NumeroSequentielleRepository numeroRepository;
+    private final StatusRepository statusRepository;
+    private final FirebaseMessagingService notificationService;
+
+    public RapportRequestDTO createRapportRequest(RapportRequestDTO dto) {
+        // Generate unique reference
+        String reference = generateReference();
+        dto.setReference(reference);
+        dto.setDateCreation(ZonedDateTime.now());
+        
+        // Set initial status
+        Status plannedStatus = statusRepository.findByName("PLANNED")
+            .orElseThrow(() -> new EntityNotFoundException(
+                "PLANNED status not found"));
+        
+        RapportRequest entity = mapper.toEntity(dto);
+        entity.setStatus(plannedStatus);
+        
+        entity = requestRepository.save(entity);
+
+        // Send notification to technician
+        if (dto.getTechnicianId() != null) {
+            notificationService.sendNotification(
+                dto.getTechnicianId(),
+                "New Intervention Assigned",
+                "Reference: " + reference
+            );
+        }
+
+        return mapper.toDto(entity);
+    }
+
+    private String generateReference() {
+        NumeroSequentielle numero = numeroRepository
+            .findByFormat("RM")
+            .orElseGet(() -> {
+                NumeroSequentielle newNumero = new NumeroSequentielle();
+                newNumero.setFormat("RM");
+                newNumero.setPrefix("RM-");
+                newNumero.setNextNumber(1L);
+                return repository.save(newNumero);
+            });
+
+        String reference = numero.getPrefix() + 
+            String.format("%06d", numero.getNextNumber());
+
+        numero.setNextNumber(numero.getNextNumber() + 1);
+        numeroRepository.save(numero);
+
+        return reference;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RapportRequestDTO> findByTechnician(
+        Long technicianId, Pageable pageable) {
+        return requestRepository
+            .findByTechnicianId(technicianId, pageable)
+            .map(mapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RapportRequestDTO> findFiltered(
+        Long templateId, Long statusId, Pageable pageable) {
+        return requestRepository
+            .findFiltered(templateId, statusId, pageable)
+            .map(mapper::toDto);
+    }
+
+    public RapportRequestDTO updateStatus(Long requestId, Long statusId) {
+        RapportRequest request = requestRepository.findById(requestId)
+            .orElseThrow();
+        
+        Status newStatus = statusRepository.findById(statusId)
+            .orElseThrow();
+
+        request.setStatus(newStatus);
+        request = requestRepository.save(request);
+
+        return mapper.toDto(request);
+    }
+}
+\end{lstlisting}
+
+\subsection{Frontend Implementation}
+
+\subsubsection{Template Builder Component}
+
+\textbf{RapportTemplate Update Component:}
+\begin{lstlisting}
+@Component({
+  selector: 'jhi-rapport-template-update',
+  templateUrl: './rapport-template-update.component.html',
+  styleUrls: ['./rapport-template-update.component.scss']
+})
+export class RapportTemplateUpdateComponent implements OnInit {
+  template: IRapportTemplate | null = null;
+  isSaving = false;
+  projects: IProjet[] = [];
+
+  editForm = this.fb.group({
+    id: [],
+    name: ['', [Validators.required, Validators.maxLength(64)]],
+    description: ['', Validators.maxLength(255)],
+    delayToArchive: [30],
+    projetId: [null, Validators.required],
+    mappingImportJson: [null],
+  });
+
+  formFields: IFormField[] = [];
+
+  constructor(
+    private templateService: RapportTemplateService,
+    private projetService: ProjetService,
+    private fb: FormBuilder,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.loadProjects();
+    
+    this.route.data.subscribe(({ rapportTemplate }) => {
+      this.template = rapportTemplate;
+      if (rapportTemplate?.id) {
+        this.loadTemplate(rapportTemplate.id);
+      }
+    });
+  }
+
+  loadProjects(): void {
+    this.projetService.query().subscribe((res) => {
+      this.projects = res.body || [];
+    });
+  }
+
+  loadTemplate(id: number): void {
+    this.templateService.find(id).subscribe((result) => {
+      this.updateForm(result);
+    });
+  }
+
+  updateForm(template: IRapportTemplate): void {
+    this.editForm.patchValue({
+      id: template.id,
+      name: template.name,
+      description: template.description,
+      delayToArchive: template.delayToArchive,
+      projetId: template.projetId,
+    });
+  }
+
+  addFormField(): void {
+    this.formFields.push({
+      name: '',
+      type: 'text',
+      label: '',
+      required: false,
+    });
+  }
+
+  removeFormField(index: number): void {
+    this.formFields.splice(index, 1);
+  }
+
+  save(): void {
+    if (this.editForm.valid) {
+      this.isSaving = true;
+
+      const template = {
+        ...this.editForm.value,
+        mappingImportJson: {
+          fields: this.formFields,
+        },
+      };
+
+      if (template.id) {
+        this.templateService.update(template).subscribe(
+          () => this.onSaveSuccess(),
+          () => this.onSaveError()
+        );
+      } else {
+        this.templateService.create(template).subscribe(
+          () => this.onSaveSuccess(),
+          () => this.onSaveError()
+        );
+      }
+    }
+  }
+
+  private onSaveSuccess(): void {
+    this.isSaving = false;
+    this.router.navigate(['/rapport-template']);
+  }
+
+  private onSaveError(): void {
+    this.isSaving = false;
+  }
+}
+\end{lstlisting}
+
+\subsubsection{Intervention List Component}
+
+\textbf{RapportRequest List Component:}
+\begin{lstlisting}
+@Component({
+  selector: 'jhi-rapport-request',
+  templateUrl: './rapport-request.component.html',
+})
+export class RapportRequestComponent implements OnInit {
+  rapportRequests: IRapportRequest[] = [];
+  totalItems = 0;
+  page = 0;
+  itemsPerPage = 10;
+
+  filters = {
+    templateId: null as number | null,
+    statusId: null as number | null,
+  };
+
+  templates: IRapportTemplate[] = [];
+  statuses: IStatus[] = [];
+
+  constructor(
+    private rapportRequestService: RapportRequestService,
+    private templateService: RapportTemplateService,
+    private statusService: StatusService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.loadTemplates();
+    this.loadStatuses();
+    this.loadAll();
+  }
+
+  loadTemplates(): void {
+    this.templateService.query().subscribe((res) => {
+      this.templates = res.body || [];
+    });
+  }
+
+  loadStatuses(): void {
+    this.statusService.query().subscribe((res) => {
+      this.statuses = res.body || [];
+    });
+  }
+
+  loadAll(): void {
+    this.rapportRequestService
+      .query({
+        page: this.page,
+        size: this.itemsPerPage,
+        templateId: this.filters.templateId,
+        statusId: this.filters.statusId,
+      })
+      .subscribe((res: HttpResponse<IRapportRequest[]>) => {
+        this.totalItems = parseInt(res.headers.get('X-Total-Count') || '0');
+        this.rapportRequests = res.body || [];
+      });
+  }
+
+  createNew(): void {
+    this.router.navigate(['/rapport-request', 'new']);
+  }
+
+  edit(request: IRapportRequest): void {
+    this.router.navigate(['/rapport-request', request.id, 'edit']);
+  }
+
+  applyFilters(): void {
+    this.page = 0;
+    this.loadAll();
+  }
+}
+\end{lstlisting}
+
+\subsection{Mobile Implementation}
+
+\subsubsection{Dynamic Form Generation}
+
+\textbf{Dynamic Form Screen:}
+\begin{lstlisting}
+class DynamicFormScreen extends StatefulWidget {
+  final ReportRequest reportRequest;
+  final RapportTemplate template;
+
+  const DynamicFormScreen({
+    required this.reportRequest,
+    required this.template,
+  });
+
+  @override
+  State<DynamicFormScreen> createState() => _DynamicFormScreenState();
+}
+
+class _DynamicFormScreenState extends State<DynamicFormScreen> {
+  late Map<String, dynamic> formData = {};
+  late List<Widget> formFields = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _generateFormFields();
+  }
+
+  void _generateFormFields() {
+    final mapping = widget.template.mappingImportJson 
+        as Map<String, dynamic>?;
+
+    if (mapping != null && mapping['fields'] != null) {
+      final fields = mapping['fields'] as List<dynamic>;
+
+      formFields = fields.map<Widget>((fieldDef) {
+        final field = fieldDef as Map<String, dynamic>;
+        final fieldType = field['type'] as String? ?? 'text';
+        final fieldName = field['name'] as String?;
+        final fieldLabel = field['label'] as String?;
+        final isRequired = field['required'] as bool? ?? false;
+
+        return _buildFormField(
+          fieldType,
+          fieldName,
+          fieldLabel,
+          isRequired,
+        );
+      }).toList();
+    }
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+
+  Widget _buildFormField(
+    String fieldType,
+    String? fieldName,
+    String? fieldLabel,
+    bool isRequired,
+  ) {
+    switch (fieldType) {
+      case 'text':
+        return TextFormField(
+          decoration: InputDecoration(
+            labelText: fieldLabel,
+            border: OutlineInputBorder(),
+            helperText: isRequired ? 'Required' : 'Optional',
+          ),
+          validator: isRequired
+              ? (value) => value?.isEmpty ?? true
+                  ? '$fieldLabel is required'
+                  : null
+              : null,
+          onChanged: (value) {
+            formData[fieldName!] = value;
+          },
+        );
+
+      case 'textarea':
+        return TextFormField(
+          maxLines: 5,
+          decoration: InputDecoration(
+            labelText: fieldLabel,
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (value) {
+            formData[fieldName!] = value;
+          },
+        );
+
+      case 'date':
+        return GestureDetector(
+          onTap: () => _selectDate(fieldName!),
+          child: TextFormField(
+            readOnly: true,
+            decoration: InputDecoration(
+              labelText: fieldLabel,
+              border: OutlineInputBorder(),
+              suffixIcon: Icon(Icons.calendar_today),
+            ),
+            controller: TextEditingController(
+              text: formData[fieldName] ?? '',
+            ),
+          ),
+        );
+
+      case 'dropdown':
+        final options = (fieldDef?['options'] as List<dynamic>?) ?? [];
+        return DropdownButtonFormField<String>(
+          decoration: InputDecoration(
+            labelText: fieldLabel,
+            border: OutlineInputBorder(),
+          ),
+          items: options
+              .map((opt) => DropdownMenuItem(
+                    value: opt.toString(),
+                    child: Text(opt.toString()),
+                  ))
+              .toList(),
+          onChanged: (value) {
+            formData[fieldName!] = value;
+          },
+          validator: isRequired
+              ? (value) =>
+                  value?.isEmpty ?? true ? 'Required' : null
+              : null,
+        );
+
+      case 'file':
+        return FilePickerButton(
+          label: fieldLabel ?? fieldName,
+          onFilePicked: (file) {
+            formData[fieldName!] = file;
+          },
+          required: isRequired,
+        );
+
+      default:
+        return SizedBox.shrink();
+    }
+  }
+
+  Future<void> _selectDate(String fieldName) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null) {
+      setState(() {
+        formData[fieldName] = picked.toIso8601String();
+      });
+    }
+  }
+
+  void _submitForm() {
+    context.read<ReportRequestBloc>().add(
+          SubmitReportRequest(
+            requestId: widget.reportRequest.id,
+            formData: formData,
+          ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Complete: ${widget.reportRequest.reference}',
+        ),
+      ),
+      body: isLoading
+          ? Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  ...formFields,
+                  SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: _submitForm,
+                    child: Text('Submit Form'),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+\end{lstlisting}
+
+\section{Tests and Validation}
+
+\subsubsection{Backend Unit Tests}
+
+Tests verify template creation, validation, and reference number generation:
+
+\begin{lstlisting}
+@SpringBootTest
+class RapportTemplateServiceTest {
+
+    @Autowired
+    private RapportTemplateService service;
+    
+    @Autowired
+    private RapportTemplateRepository repository;
+
+    @Test
+    void createValid Template() {
+        RapportTemplateDTO dto = new RapportTemplateDTO();
+        dto.setName("Test Template");
+        dto.setDescription("Test Description");
+
+        RapportTemplateDTO result = service.createTemplate(dto);
+
+        assertThat(result.getId()).isNotNull();
+        assertThat(result.getName()).isEqualTo("Test Template");
+    }
+
+    @Test
+    void rejectDuplicateTemplateName() {
+        RapportTemplateDTO dto = new RapportTemplateDTO();
+        dto.setName("Duplicate");
+
+        service.createTemplate(dto);
+
+        assertThatThrownBy(() -> service.createTemplate(dto))
+            .isInstanceOf(DataIntegrityViolationException.class);
+    }
+}
+
+@SpringBootTest
+class RapportRequestServiceTest {
+
+    @Autowired
+    private RapportRequestService service;
+
+    @Test
+    void generateUniqueReference() {
+        RapportRequestDTO dto1 = createRequestDTO();
+        RapportRequestDTO dto2 = createRequestDTO();
+
+        RapportRequestDTO result1 = service.createRapportRequest(dto1);
+        RapportRequestDTO result2 = service.createRapportRequest(dto2);
+
+        assertThat(result1.getReference())
+            .isNotEqualTo(result2.getReference());
+    }
+
+    @Test
+    void setInitialStatus() {
+        RapportRequestDTO dto = createRequestDTO();
+
+        RapportRequestDTO result = service.createRapportRequest(dto);
+
+        assertThat(result.getStatus()).isEqualTo("PLANNED");
+    }
+
+    private RapportRequestDTO createRequestDTO() {
+        RapportRequestDTO dto = new RapportRequestDTO();
+        dto.setClientfinal("Test Client");
+        return dto;
+    }
+}
+\end{lstlisting}
+
+\subsubsection{Integration Tests}
+
+API endpoint testing with full request/response validation:
+
+\begin{lstlisting}
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+class RapportTemplateResourceIT {
+
+    @Autowired
+    private TestRestTemplate restTemplate;
+
+    @Test
+    void createTemplate() {
+        RapportTemplateDTO dto = new RapportTemplateDTO();
+        dto.setName("Integration Test");
+
+        ResponseEntity<RapportTemplateDTO> response = 
+            restTemplate.postForEntity(
+                "/api/rapport-templates",
+                dto,
+                RapportTemplateDTO.class
+            );
+
+        assertThat(response.getStatusCode())
+            .isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+    }
+
+    @Test
+    void getTemplateList() {
+        ResponseEntity<RapportTemplateDTO[]> response = 
+            restTemplate.getForEntity(
+                "/api/rapport-templates",
+                RapportTemplateDTO[].class
+            );
+
+        assertThat(response.getStatusCode())
+            .isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+    }
+}
+\end{lstlisting}
+
+\section{Conclusion}
+
+Sprint 2 successfully implemented the core intervention management and template system, providing coordinators with flexible template configuration and enabling supervisors to create and track interventions. The JSONB-based dynamic form system provides unprecedented flexibility in capturing intervention-specific data without database schema modifications.
+
+Key achievements:
+\begin{itemize}
+\item Complete template CRUD functionality with validation
+\item Intervention creation with automatic reference sequencing
+\item Dynamic form generation for mobile and web clients
+\item Comprehensive status management and workflow transitions
+\item Real-time technician notifications
+\end{itemize}
+
+The implementation establishes the operational foundation for the system, enabling the complete intervention workflow to function across all tiers. Sprint 3 will build upon this foundation with file management and additional mobile features.

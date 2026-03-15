@@ -1,0 +1,849 @@
+% Chapter 2: Project Planning & Technical Architecture
+% This chapter will be developed in the next iteration
+
+\chapter{Project Planning and Technical Architecture}
+
+\section{Introduction}
+
+This chapter presents the comprehensive planning framework and technical architecture that underpin the RM - Report Manager project. The presentation encompasses the SCRUM methodology implementation, technology stack selection, and detailed architectural design across physical, logical, and integration dimensions. The chapter establishes the technical foundation for understanding the subsequent implementation chapters and demonstrates how architectural decisions align with business requirements and operational constraints.
+
+The chapter serves multiple purposes: it justifies the selection of technologies and methodologies, provides a roadmap for the five development sprints, and establishes the architectural principles that ensure system scalability, maintainability, and performance. The technical architecture is presented in a layered approach, progressing from high-level planning decisions to detailed implementation specifications.
+
+\section{SCRUM Methodology and Agile Approach}
+
+\subsection{Agile Principles Application}
+
+The RM project adopts the SCRUM framework as its primary agile methodology, implementing all core SCRUM practices while adapting them to the academic project context. SCRUM was selected over other agile methodologies due to its structured approach to iterative development, clear roles and responsibilities, and emphasis on empirical process control.
+
+\subsubsection{SCRUM Framework Implementation}
+
+\textbf{Time-Boxed Iterations:} The project is structured into five two-week sprints, each delivering a potentially releasable increment of functionality. This time-boxing ensures regular delivery of working software and provides frequent opportunities for feedback and adjustment.
+
+\textbf{Empirical Process Control:} The project implements the three pillars of SCRUM - transparency, inspection, and adaptation - through:
+\begin{itemize}
+\item \textbf{Transparency:} Daily stand-up meetings, visible sprint backlogs, and burndown charts
+\item \textbf{Inspection:} Sprint reviews and retrospectives for continuous improvement
+\item \textbf{Adaptation:} Sprint planning adjustments based on velocity measurements and stakeholder feedback
+\end{itemize}
+
+\textbf{SCRUM Roles:}
+\begin{enumerate}
+\item \textbf{Product Owner:} Responsible for maximizing product value and maintaining the product backlog. In this academic context, the project supervisor assumes this role, providing requirements clarification and acceptance criteria.
+\item \textbf{SCRUM Master:} Facilitates SCRUM processes, removes impediments, and coaches the team. The student developer fulfills this role, ensuring methodological compliance.
+\item \textbf{Development Team:} Cross-functional team capable of delivering the product increment. The solo developer handles all technical roles (backend, frontend, mobile, testing).
+\end{enumerate}
+
+\subsubsection{Agile Principles in Practice}
+
+\textbf{Customer Collaboration:} Regular demonstrations to the project supervisor ensure alignment with academic requirements and technical expectations.
+
+\textbf{Responding to Change:} The iterative nature of SCRUM allows for requirement refinement based on implementation insights and technical discoveries.
+
+\textbf{Working Software:} Each sprint delivers functional software that can be tested and evaluated, rather than comprehensive documentation.
+
+\textbf{Individual Interactions:} Direct communication with the supervisor replaces formal change control processes.
+
+\subsection{Sprint Planning Strategy}
+
+\subsubsection{Sprint Duration and Cadence}
+
+Each sprint spans two weeks (10 working days), providing sufficient time for design, implementation, testing, and documentation while maintaining momentum and regular delivery cycles. The sprint cadence ensures:
+\begin{itemize}
+\item Regular feedback loops with the project supervisor
+\item Sustainable development pace without burnout
+\item Opportunity for mid-project corrections
+\item Incremental risk reduction through early delivery
+\end{itemize}
+
+\subsubsection{Sprint Planning Process}
+
+Each sprint begins with a planning meeting that includes:
+\begin{enumerate}
+\item \textbf{Goal Setting:} Clear, measurable objectives for the sprint
+\item \textbf{Backlog Refinement:} Selection and estimation of user stories
+\item \textbf{Task Breakdown:} Decomposition of user stories into implementable tasks
+\item \textbf{Capacity Planning:} Realistic commitment based on available time and complexity
+\end{enumerate}
+
+\subsubsection{Velocity and Estimation}
+
+Story points are estimated using the Fibonacci sequence (1, 2, 3, 5, 8, 13), with complexity factors including:
+\begin{itemize}
+\item Technical complexity and learning curve
+\item Integration requirements
+\item Testing effort
+\item Documentation needs
+\end{itemize}
+
+Initial velocity is established in Sprint 1 and refined in subsequent sprints based on actual delivery rates.
+
+\subsection{Retrospectives and Continuous Improvement}
+
+\subsubsection{Sprint Retrospective Format}
+
+Each sprint concludes with a structured retrospective examining:
+\begin{itemize}
+\item \textbf{What went well:} Successful practices to continue
+\item \textbf{What could be improved:} Process bottlenecks and inefficiencies
+\item \textbf{Action items:} Concrete steps for the next sprint
+\end{itemize}
+
+\subsubsection{Improvement Categories}
+
+\textbf{Technical Improvements:}
+\begin{itemize}
+\item Code quality enhancements
+\item Testing strategy refinements
+\item Tool and process optimizations
+\end{itemize}
+
+\textbf{Process Improvements:}
+\begin{itemize}
+\item Estimation accuracy
+\item Sprint planning effectiveness
+\item Communication efficiency
+\end{itemize}
+
+\textbf{Product Improvements:}
+\begin{itemize}
+\item Requirement clarity
+\item User experience refinements
+\item Feature prioritization
+\end{itemize}
+
+\subsubsection{Continuous Integration}
+
+The project implements continuous integration practices including:
+\begin{itemize}
+\item Automated build pipelines
+\item Code quality checks (SonarQube)
+\item Automated testing execution
+\item Deployment to staging environments
+\end{itemize}
+
+\section{Software and Tools Used}
+
+\subsection{Frameworks and Technologies}
+
+\subsubsection{Backend: Spring Boot, JHipster, PostgreSQL}
+
+\textbf{Spring Boot Framework:}
+\begin{itemize}
+\item \textbf{Version:} 2.7.x with Spring Boot 3.0 compatibility considerations
+\item \textbf{Justification:} Industry-standard Java framework providing production-ready features including embedded Tomcat, auto-configuration, and actuator endpoints
+\item \textbf{Key Features Utilized:}
+  \begin{itemize}
+  \item Spring Data JPA for ORM and repository pattern
+  \item Spring Security for authentication and authorization
+  \item Spring Web for REST API development
+  \item Spring Validation for request validation
+  \item Spring Actuator for monitoring and health checks
+  \end{itemize}
+\end{itemize}
+
+\textbf{JHipster Code Generation:}
+\begin{itemize}
+\item \textbf{Version:} 7.9.x
+\item \textbf{Justification:} Rapid application development platform that generates production-ready Spring Boot applications with best practices
+\item \textbf{Generated Components:}
+  \begin{itemize}
+  \item Entity classes with JPA annotations
+  \item REST controllers with CRUD operations
+  \item DTO classes with MapStruct mapping
+  \item Service classes with business logic
+  \item Repository interfaces with query methods
+  \item Angular frontend components
+  \item Liquibase database migration scripts
+  \end{itemize}
+\end{itemize}
+
+\textbf{PostgreSQL Database:}
+\begin{itemize}
+\item \textbf{Version:} 15.x
+\item \textbf{Justification:} Advanced open-source relational database with excellent JSON support and enterprise features
+\item \textbf{Key Features:}
+  \begin{itemize}
+  \item JSONB data type for flexible form storage
+  \item ACID compliance and transactional integrity
+  \item Advanced indexing and query optimization
+  \item Excellent concurrency handling
+  \item Comprehensive security features
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Frontend: Angular 10, Bootstrap, CoreUI}
+
+\textbf{Angular Framework:}
+\begin{itemize}
+\item \textbf{Version:} 10.x (LTS)
+\item \textbf{Justification:} Enterprise-grade TypeScript framework for building scalable single-page applications
+\item \textbf{Architecture Patterns:}
+  \begin{itemize}
+  \item Component-based architecture
+  \item Reactive forms for complex data entry
+  \item RxJS for reactive programming
+  \item Angular Router for navigation
+  \item Dependency injection for testability
+  \end{itemize}
+\end{itemize}
+
+\textbf{Bootstrap UI Framework:}
+\begin{itemize}
+\item \textbf{Version:} 4.6.x
+\item \textbf{Justification:} Responsive CSS framework ensuring consistent UI across devices
+\item \textbf{Components Utilized:}
+  \begin{itemize}
+  \item Grid system for responsive layouts
+  \item Form components for data entry
+  \item Modal dialogs for user interactions
+  \item Navigation components
+  \item Table components for data display
+  \end{itemize}
+\end{itemize}
+
+\textbf{CoreUI Admin Template:}
+\begin{itemize}
+\item \textbf{Version:} 3.x
+\item \textbf{Justification:} Professional admin dashboard template providing consistent UI patterns
+\item \textbf{Features:}
+  \begin{itemize}
+  \item Pre-built dashboard layouts
+  \item Data visualization components
+  \item Sidebar navigation
+  \item Responsive design patterns
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Mobile: Flutter, Dart, BLoC Pattern}
+
+\textbf{Flutter Framework:}
+\begin{itemize}
+\item \textbf{Version:} 3.7.x
+\item \textbf{Justification:} Cross-platform mobile framework enabling single codebase for iOS and Android
+\item \textbf{Key Advantages:}
+  \begin{itemize}
+  \item Native performance through compilation
+  \item Rich widget ecosystem
+  \item Hot reload for rapid development
+  \item Excellent documentation and community support
+  \end{itemize}
+\end{itemize}
+
+\textbf{Dart Programming Language:}
+\begin{itemize}
+\item \textbf{Version:} 2.19.x
+\item \textbf{Justification:} Modern, type-safe language optimized for UI development
+\item \textbf{Features Utilized:}
+  \begin{itemize}
+  \item Sound null safety
+  \item Async/await for asynchronous programming
+  \item Stream-based reactive programming
+  \item Object-oriented programming with mixins
+  \end{itemize}
+\end{itemize}
+
+\textbf{BLoC Pattern:}
+\begin{itemize}
+\item \textbf{Implementation:} flutter\_bloc package
+\item \textbf{Justification:} Predictable state management pattern for complex mobile applications
+\item \textbf{Benefits:}
+  \begin{itemize}
+  \item Separation of business logic from UI
+  \item Testable state management
+  \item Predictable state changes
+  \item Scalable architecture
+  \end{itemize}
+\end{itemize}
+
+\subsection{Development Environment Setup}
+
+\subsubsection{Integrated Development Environments}
+
+\textbf{Backend Development:}
+\begin{itemize}
+\item \textbf{Primary IDE:} IntelliJ IDEA Ultimate
+\item \textbf{Justification:} Superior Spring Boot support, advanced debugging, and refactoring tools
+\item \textbf{Key Plugins:}
+  \begin{itemize}
+  \item Spring Boot Assistant
+  \item JPA Buddy for entity design
+  \item SonarLint for code quality
+  \end{itemize}
+\end{itemize}
+
+\textbf{Frontend Development:}
+\begin{itemize}
+\item \textbf{Primary IDE:} Visual Studio Code
+\item \textbf{Justification:} Excellent TypeScript and Angular support with extensive plugin ecosystem
+\item \textbf{Key Extensions:}
+  \begin{itemize}
+  \item Angular Language Service
+  \item TypeScript Importer
+  \item Prettier for code formatting
+  \item ESLint for code linting
+  \end{itemize}
+\end{itemize}
+
+\textbf{Mobile Development:}
+\begin{itemize}
+\item \textbf{Primary IDE:} Android Studio with Flutter plugin
+\item \textbf{Justification:} Official Flutter development environment with excellent debugging tools
+\item \textbf{Configuration:}
+  \begin{itemize}
+  \item Flutter SDK 3.7.x
+  \item Dart SDK 2.19.x
+  \item Android SDK with API 33
+  \item Xcode for iOS development (macOS)
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Build Tools and Dependency Management}
+
+\textbf{Maven (Backend):}
+\begin{itemize}
+\item \textbf{Version:} 3.8.x
+\item \textbf{Configuration:} Standard JHipster Maven wrapper
+\item \textbf{Key Dependencies:}
+  \begin{itemize}
+  \item Spring Boot Starter packages
+  \item Hibernate for JPA
+  \item PostgreSQL JDBC driver
+  \item Jackson for JSON processing
+  \item Apache POI for Excel manipulation
+  \end{itemize}
+\end{itemize}
+
+\textbf{NPM (Frontend):}
+\begin{itemize}
+\item \textbf{Version:} 8.x with Node.js 16.x
+\item \textbf{Package Management:} npm with package-lock.json
+\item \textbf{Key Dependencies:}
+  \begin{itemize}
+  \item Angular CLI and core packages
+  \item RxJS for reactive programming
+  \item Bootstrap and CoreUI
+  \item Angular Material for advanced components
+  \end{itemize}
+\end{itemize}
+
+\textbf{Flutter Pub (Mobile):}
+\begin{itemize}
+\item \textbf{Configuration:} pubspec.yaml with dependency locking
+\item \textbf{Key Dependencies:}
+  \begin{itemize}
+  \item flutter\_bloc for state management
+  \item http for API communication
+  \item shared\_preferences for local storage
+  \item firebase\_messaging for push notifications
+  \item image\_picker for file handling
+  \end{itemize}
+\end{itemize}
+
+\subsection{Supporting Tools and Utilities}
+
+\subsubsection{Version Control and Collaboration}
+
+\textbf{Git Version Control:}
+\begin{itemize}
+\item \textbf{Platform:} GitHub with private repository
+\item \textbf{Branching Strategy:} Git Flow
+  \begin{itemize}
+  \item main: Production-ready code
+  \item develop: Integration branch
+  \item feature/*: Feature development branches
+  \item release/*: Release preparation
+  \item hotfix/*: Production bug fixes
+  \end{itemize}
+\item \textbf{Commit Standards:} Conventional commits for automated changelog generation
+\end{itemize}
+
+\subsubsection{Quality Assurance Tools}
+
+\textbf{SonarQube Code Quality:}
+\begin{itemize}
+\item \textbf{Configuration:} Integrated with Maven build
+\item \textbf{Metrics Tracked:}
+  \begin{itemize}
+  \item Code coverage (target: 80\%+)
+  \item Code smells and technical debt
+  \item Security vulnerabilities
+  \item Maintainability index
+  \end{itemize}
+\end{itemize}
+
+\textbf{Testing Frameworks:}
+\begin{itemize}
+\item \textbf{Backend:} JUnit 5 with Mockito for unit testing, Spring Boot Test for integration testing
+\item \textbf{Frontend:} Jasmine with Karma for unit testing, Cypress for end-to-end testing
+\item \textbf{Mobile:} flutter\_test for widget testing, integration\_test for end-to-end testing
+\end{itemize}
+
+\subsubsection{Containerization and Deployment}
+
+\textbf{Docker Ecosystem:}
+\begin{itemize}
+\item \textbf{Containerization:} Multi-stage Dockerfiles for optimized images
+\item \textbf{Orchestration:} Docker Compose for local development environment
+\item \textbf{Registry:} Docker Hub for image storage and distribution
+\end{itemize}
+
+\subsubsection{API Documentation and Testing}
+
+\textbf{OpenAPI/Swagger:}
+\begin{itemize}
+\item \textbf{Generation:} SpringDoc OpenAPI for automatic API documentation
+\item \textbf{Testing:} Postman collections for API testing and validation
+\item \textbf{Mocking:} WireMock for external service simulation
+\end{itemize}
+
+\subsubsection{Communication and Collaboration}
+
+\textbf{Project Management:}
+\begin{itemize}
+\item \textbf{SCRUM Board:} GitHub Projects with automated kanban workflow
+\item \textbf{Documentation:} Markdown with GitHub Wiki for project documentation
+\item \textbf{Issue Tracking:} GitHub Issues with labels and milestones
+\end{itemize}
+
+\section{Physical Architecture}
+
+\subsection{Deployment Infrastructure}
+
+\subsubsection{Development Environment}
+
+The development environment consists of a local workstation with the following specifications:
+\begin{itemize}
+\item \textbf{Hardware:} Intel i7 processor, 16GB RAM, 512GB SSD
+\item \textbf{Operating System:} Windows 11 Pro with WSL2 for Linux compatibility
+\item \textbf{Network:} High-speed internet for dependency downloads and cloud service integration
+\end{itemize}
+
+\subsubsection{Local Development Stack}
+
+\textbf{Docker Compose Configuration:}
+The local development environment utilizes Docker Compose to orchestrate multiple services:
+
+\begin{lstlisting}
+version: '3.8'
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgresql
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      
+  postgresql:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=reportmanager
+      - POSTGRES_USER=reportmanager
+      - POSTGRES_PASSWORD=reportmanager
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      
+  jhipster-registry:
+    image: jhipster/jhipster-registry:v7.4.0
+    ports:
+      - "8761:8761"
+      
+volumes:
+  postgres_data:
+\end{lstlisting}
+
+\subsubsection{Staging Environment}
+
+A staging environment mirrors the production setup for integration testing:
+\begin{itemize}
+\item \textbf{Infrastructure:} Virtual machine with Ubuntu Server
+\item \textbf{Deployment:} Automated deployment via GitHub Actions
+\item \textbf{Database:} Separate PostgreSQL instance with test data
+\item \textbf{Monitoring:} Basic health checks and log aggregation
+\end{itemize}
+
+\subsubsection{Production Environment}
+
+The production environment is designed for scalability and reliability:
+\begin{itemize}
+\item \textbf{Infrastructure:} Cloud-based virtual machines (AWS EC2 or equivalent)
+\item \textbf{Load Balancing:} Nginx reverse proxy with SSL termination
+\item \textbf{Database:} Managed PostgreSQL service with automated backups
+\item \textbf{Monitoring:} Application metrics and log aggregation
+\item \textbf{Backup:} Automated database backups with point-in-time recovery
+\end{itemize}
+
+\subsection{Cloud and Container Strategy}
+
+\subsubsection{Containerization Strategy}
+
+\textbf{Microservice Containers:}
+Each application tier is containerized for consistency and portability:
+\begin{itemize}
+\item \textbf{Backend Container:} Multi-stage build with JRE runtime
+\item \textbf{Frontend Container:} Nginx serving compiled Angular application
+\item \textbf{Database Container:} PostgreSQL with persistent volume mounting
+\end{itemize}
+
+\textbf{Container Benefits:}
+\begin{enumerate}
+\item \textbf{Environment Consistency:} Identical runtime environments across development, staging, and production
+\item \textbf{Dependency Isolation:} No conflicts between different application versions
+\item \textbf{Scalability:} Easy horizontal scaling through container orchestration
+\item \textbf{Resource Efficiency:} Lightweight containers compared to full virtual machines
+\end{enumerate}
+
+\subsubsection{Cloud Service Integration}
+
+\textbf{Firebase Integration:}
+\begin{itemize}
+\item \textbf{Cloud Messaging:} Push notifications for mobile applications
+\item \textbf{Authentication:} Potential future integration for social login
+\item \textbf{Cloud Storage:} File storage for uploaded documents and images
+\end{itemize}
+
+\textbf{Cloud Database Considerations:}
+While the current implementation uses self-hosted PostgreSQL, the architecture supports migration to:
+\begin{itemize}
+\item \textbf{Amazon RDS:} Managed PostgreSQL service with automated scaling
+\item \textbf{Google Cloud SQL:} Integrated with Firebase services
+\item \textbf{Azure Database for PostgreSQL:} Enterprise-grade managed service
+\end{itemize}
+
+\subsection{Scalability Considerations}
+
+\subsubsection{Horizontal Scaling}
+
+\textbf{Application Layer:}
+\begin{itemize}
+\item \textbf{Stateless Design:} REST APIs enable load balancing across multiple instances
+\item \textbf{Session Management:} JWT tokens eliminate server-side session storage
+\item \textbf{Cache Strategy:} Redis integration points for future performance optimization
+\end{itemize}
+
+\textbf{Database Layer:}
+\begin{itemize}
+\item \textbf{Connection Pooling:} HikariCP for efficient database connection management
+\item \textbf{Read Replicas:} Future implementation for read-heavy workloads
+\item \textbf{Sharding Strategy:} JSONB data structure supports future horizontal partitioning
+\end{itemize}
+
+\subsubsection{Performance Optimization}
+
+\textbf{Caching Strategy:}
+\begin{enumerate}
+\item \textbf{Application Level:} Spring Cache with Redis for frequently accessed data
+\item \textbf{Database Level:} PostgreSQL query result caching
+\item \textbf{Client Level:} Browser caching for static assets and API responses
+\end{enumerate}
+
+\textbf{Database Optimization:}
+\begin{itemize}
+\item \textbf{Indexing Strategy:} Composite indexes on frequently queried columns
+\item \textbf{Query Optimization:} Efficient SQL queries with proper join strategies
+\item \textbf{Connection Management:} Optimized connection pooling and transaction management
+\end{itemize}
+
+\section{Logical Architecture}
+
+\subsection{Backend Architecture (Microservices Pattern)}
+
+\subsubsection{Service Decomposition}
+
+The backend architecture follows domain-driven design principles with clear service boundaries:
+
+\textbf{Core Services:}
+\begin{enumerate}
+\item \textbf{User Management Service:} Authentication, authorization, and user profile management
+\item \textbf{Intervention Management Service:} RapportRequest lifecycle and status management
+\item \textbf{Template Management Service:} RapportTemplate CRUD operations and validation
+\item \textbf{File Management Service:} Document upload, storage, and retrieval
+\item \textbf{Report Generation Service:} Excel report creation and export functionality
+\item \textbf{Notification Service:} Firebase integration for push notifications
+\end{enumerate}
+
+\textbf{Service Characteristics:}
+\begin{itemize}
+\item \textbf{Loose Coupling:} Services communicate through well-defined APIs
+\item \textbf{High Cohesion:} Each service has a single responsibility
+\item \textbf{Independent Deployment:} Services can be updated and deployed independently
+\item \textbf{Technology Agnostic:} Services can use different technologies if needed
+\end{itemize}
+
+\subsubsection{API Gateway Pattern}
+
+\textbf{JHipster Gateway Implementation:}
+\begin{itemize}
+\item \textbf{Routing:} Centralized request routing to appropriate microservices
+\item \textbf{Authentication:} JWT token validation and user context propagation
+\item \textbf{Authorization:} Role-based access control at the gateway level
+\item \textbf{Load Balancing:} Distribution of requests across service instances
+\item \textbf{Circuit Breaker:} Fault tolerance and graceful degradation
+\end{itemize}
+
+\textbf{API Gateway Benefits:}
+\begin{enumerate}
+\item \textbf{Security:} Centralized authentication and authorization
+\item \textbf{Monitoring:} Single point for API analytics and logging
+\item \textbf{Protocol Translation:} Adaptation between different client requirements
+\item \textbf{Rate Limiting:} Protection against abuse and resource exhaustion
+\end{enumerate}
+
+\subsubsection{Database Design (JSONB Flexibility)}
+
+\textbf{PostgreSQL JSONB Strategy:}
+The database design leverages JSONB columns for flexible data storage:
+
+\begin{lstlisting}
+-- RapportTemplate table with JSONB flexibility
+CREATE TABLE rapport_template (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(64) UNIQUE NOT NULL,
+    description VARCHAR(255),
+    mapping_import_json JSONB,
+    read_access JSONB,
+    delay_to_archive INTEGER,
+    projet_id BIGINT REFERENCES projet(id)
+);
+
+-- RapportRequest table with dynamic form data
+CREATE TABLE rapport_request (
+    id BIGINT PRIMARY KEY,
+    reference VARCHAR(64) UNIQUE NOT NULL,
+    clientfinal VARCHAR(255),
+    report_line_data JSONB,
+    filedefinition JSONB,
+    technician_id BIGINT,
+    status_id BIGINT REFERENCES status(id)
+);
+\end{lstlisting}
+
+\textbf{JSONB Advantages:}
+\begin{enumerate}
+\item \textbf{Schema Flexibility:} Dynamic form structures without database schema changes
+\item \textbf{Query Performance:} Indexed JSONB columns support complex queries
+\item \textbf{Data Integrity:} JSON schema validation at application level
+\item \textbf{Evolution Capability:} Easy addition of new form fields without migrations
+\end{enumerate}
+
+\subsection{Frontend Architecture (Angular)}
+
+\subsubsection{Module Structure}
+
+The Angular application follows a modular architecture for maintainability and scalability:
+
+\textbf{Core Module:}
+\begin{itemize}
+\item \textbf{Authentication:} Login, logout, and token management
+\item \textbf{HTTP Interceptors:} JWT token injection and error handling
+\item \textbf{Guards:} Route protection based on user roles
+\item \textbf{Services:} Shared services for common functionality
+\end{itemize}
+
+\textbf{Feature Modules:}
+\begin{enumerate}
+\item \textbf{Dashboard Module:} Overview and key metrics display
+\item \textbf{Intervention Module:} RapportRequest management and lifecycle
+\item \textbf{Template Module:} RapportTemplate creation and configuration
+\item \textbf{Report Module:} Excel report generation and download
+\item \textbf{Admin Module:} User management and system configuration
+\end{enumerate}
+
+\subsubsection{Component Hierarchy}
+
+\textbf{Component Design Patterns:}
+\begin{itemize}
+\item \textbf{Presentational Components:} Pure UI components focused on display
+\item \textbf{Container Components:} Components managing state and data flow
+\item \textbf{Shared Components:} Reusable UI elements (forms, tables, modals)
+\end{itemize}
+
+\textbf{Component Communication:}
+\begin{enumerate}
+\item \textbf{Input/Output Properties:} Parent-child component communication
+\item \textbf{Service Injection:} Shared state management through services
+\item \textbf{Routing Parameters:} Data passing through Angular Router
+\item \textbf{Event Emitters:} Custom event handling for complex interactions
+\end{enumerate}
+
+\subsubsection{Service Layer Design}
+
+\textbf{Service Architecture:}
+\begin{enumerate}
+\item \textbf{API Services:} HTTP communication with backend REST endpoints
+\item \textbf{Business Services:} Domain logic and data transformation
+\item \textbf{Shared Services:} Cross-cutting concerns (logging, notifications)
+\end{enumerate}
+
+\textbf{Dependency Injection:}
+\begin{itemize}
+\item \textbf{Singleton Services:} Application-wide services (authentication, configuration)
+\item \textbf{Component Services:} Component-specific services with isolated scope
+\item \textbf{Lazy Loading:} Module-specific services loaded on demand
+\end{itemize}
+
+\subsection{Mobile Architecture (Flutter)}
+
+\subsubsection{BLoC Pattern Implementation}
+
+\textbf{BLoC Architecture Layers:}
+\begin{enumerate}
+\item \textbf{Presentation Layer:} Widgets handling UI rendering and user interactions
+\item \textbf{Business Logic Layer:} BLoC classes managing state and business rules
+\item \textbf{Data Layer:} Repositories abstracting data sources (API, local storage)
+\end{enumerate}
+
+\textbf{BLoC State Management:}
+\begin{itemize}
+\item \textbf{Events:} User actions and system events triggering state changes
+\item \textbf{States:} Immutable representations of UI state
+\item \textbf{Transitions:} Pure functions transforming states based on events
+\end{itemize}
+
+\subsubsection{Offline-First Strategy}
+
+\textbf{Offline Capabilities:}
+\begin{enumerate}
+\item \textbf{Local Storage:} SQLite database for offline data persistence
+\item \textbf{Sync Strategy:} Conflict resolution and data synchronization
+\item \textbf{Queue Management:} Offline action queuing and retry mechanisms
+\item \textbf{UI Feedback:} Clear indication of online/offline status
+\end{enumerate}
+
+\textbf{Data Synchronization:}
+\begin{itemize}
+\item \textbf{Change Tracking:} Local change logging for server synchronization
+\item \textbf{Conflict Resolution:} Last-write-wins and manual conflict resolution
+\item \textbf{Background Sync:} Automatic synchronization when connectivity is restored
+\end{itemize}
+
+\subsubsection{Data Synchronization}
+
+\textbf{Synchronization Strategy:}
+\begin{enumerate}
+\item \textbf{Pull Strategy:} Fetch latest data from server on app launch
+\item \textbf{Push Strategy:} Send local changes to server when online
+\item \textbf{Real-time Updates:} WebSocket connections for live data updates
+\item \textbf{Incremental Sync:} Only synchronize changed data to minimize bandwidth
+\end{enumerate}
+
+\textbf{Error Handling:}
+\begin{itemize}
+\item \textbf{Network Errors:} Graceful degradation with offline mode
+\item \textbf{Sync Conflicts:} User notification and resolution options
+\item \textbf{Data Validation:} Client-side validation before synchronization
+\end{itemize}
+
+\section{Integration and Communication}
+
+\subsection{REST API Design}
+
+\subsubsection{API Design Principles}
+
+\textbf{RESTful Architecture:}
+\begin{itemize}
+\item \textbf{Resource-Based URLs:} Intuitive URL structure (/api/rapport-requests)
+\item \textbf{HTTP Methods:} Standard CRUD operations (GET, POST, PUT, DELETE)
+\item \textbf{Status Codes:} Proper HTTP status codes for different outcomes
+\item \textbf{HATEOAS:} Hypermedia links for API discoverability
+\end{itemize}
+
+\textbf{API Versioning Strategy:}
+\begin{itemize}
+\item \textbf{URL Versioning:} /api/v1/rapport-requests for major version changes
+\item \textbf{Content Negotiation:} Accept/Content-Type headers for format specification
+\item \textbf{Backward Compatibility:} Graceful handling of deprecated endpoints
+\end{itemize}
+
+\subsubsection{Authentication and Security}
+
+\textbf{JWT Implementation:}
+\begin{itemize}
+\item \textbf{Token Structure:} Header, payload, and signature components
+\item \textbf{Claims:} User identity, roles, and expiration information
+\item \textbf{Refresh Strategy:} Automatic token renewal before expiration
+\end{itemize}
+
+\textbf{Security Headers:}
+\begin{enumerate}
+\item \textbf{CORS:} Cross-origin resource sharing configuration
+\item \textbf{CSRF:} Protection against cross-site request forgery
+\item \textbf{HSTS:} HTTP Strict Transport Security for HTTPS enforcement
+\item \textbf{Content Security Policy:} XSS protection through content restrictions
+\end{enumerate}
+
+\subsection{Real-time Notifications (Firebase)}
+
+\subsubsection{Firebase Integration Architecture}
+
+\textbf{Cloud Messaging Setup:}
+\begin{itemize}
+\item \textbf{Server-side:} Firebase Admin SDK for message sending
+\item \textbf{Client-side:} Firebase SDK for message reception
+\item \textbf{Topics:} Device subscription to relevant notification channels
+\end{itemize}
+
+\textbf{Notification Types:}
+\begin{enumerate}
+\item \textbf{Assignment Notifications:} New intervention assignments to technicians
+\item \textbf{Status Updates:} Intervention status changes and approvals
+\item \textbf{Deadline Reminders:} Upcoming intervention deadlines
+\item \textbf{System Alerts:} Maintenance notifications and system updates
+\end{enumerate}
+
+\subsubsection{Notification Flow}
+
+\begin{enumerate}
+\item \textbf{Event Trigger:} Business logic triggers notification event
+\item \textbf{Message Creation:} Server creates notification payload with relevant data
+\item \textbf{Firebase Transmission:} Message sent through Firebase Cloud Messaging
+\item \textbf{Device Reception:} Mobile app receives and displays notification
+\item \textbf{User Interaction:} User taps notification to navigate to relevant screen
+\end{enumerate}
+
+\subsection{Data Persistence Strategy}
+
+\subsubsection{Database Connection Management}
+
+\textbf{Connection Pooling:}
+\begin{itemize}
+\item \textbf{HikariCP:} High-performance JDBC connection pool
+\item \textbf{Configuration:} Optimized pool size and timeout settings
+\item \textbf{Monitoring:} Connection pool metrics and health checks
+\end{itemize}
+
+\textbf{Transaction Management:}
+\begin{itemize}
+\item \textbf{Spring Transactions:} Declarative transaction management
+\item \textbf{Isolation Levels:} Appropriate isolation for different operations
+\item \textbf{Rollback Strategy:} Automatic rollback on exceptions
+\end{itemize}
+
+\subsubsection{Caching Strategy}
+
+\textbf{Multi-Level Caching:}
+\begin{enumerate}
+\item \textbf{Application Cache:} Spring Cache with Redis for shared caching
+\item \textbf{Database Cache:} PostgreSQL shared buffers and query caching
+\item \textbf{Client Cache:} Browser caching for static resources
+\end{enumerate}
+
+\textbf{Cache Invalidation:}
+\begin{itemize}
+\item \textbf{Time-based:} TTL-based cache expiration
+\item \textbf{Event-based:} Cache invalidation on data modifications
+\item \textbf{Manual:} Administrative cache clearing capabilities
+\end{itemize}
+
+\section{Conclusion}
+
+This chapter has established the comprehensive technical foundation for the RM - Report Manager project, demonstrating how architectural decisions align with business requirements and technical constraints. The SCRUM methodology provides the project management framework, while the selected technology stack ensures scalability, maintainability, and performance.
+
+The physical architecture with Docker containerization enables consistent deployment across environments, while the logical architecture with microservices and BLoC pattern supports modular development and testing. The integration strategies ensure reliable communication between components and external services.
+
+The architectural decisions reflect industry best practices while remaining appropriate for the project scope and academic context. The modular design supports the iterative development approach of SCRUM, allowing for incremental delivery and continuous improvement throughout the five development sprints.
+
+The following chapters will detail the implementation of this architecture through the sprint-based development process, demonstrating how these architectural principles are realized in working software.

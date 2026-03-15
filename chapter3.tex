@@ -1,0 +1,1002 @@
+% Chapter 3: Analysis and Requirements Specification
+% This chapter will be developed in subsequent iterations
+
+\chapter{Analysis and Requirements Specification}
+
+\section{Introduction}
+
+This chapter presents the comprehensive analysis and requirements specification phase of the RM - Report Manager project. The analysis encompasses stakeholder identification, functional and non-functional requirements gathering, use case modeling, data modeling, and interface prototyping. The requirements specification serves as the foundation for the subsequent design and implementation phases, ensuring that all development activities align with business needs and user expectations.
+
+The chapter demonstrates a systematic approach to requirements engineering, combining traditional software engineering practices with agile methodologies. The analysis phase involved extensive stakeholder interviews, domain expert consultations, and iterative refinement of requirements through prototype validation.
+
+\section{Capturing Needs and Stakeholder Analysis}
+
+\subsection{Actors and Stakeholders Identification}
+
+The RM system serves multiple stakeholder categories with distinct roles and responsibilities in the intervention management process.
+
+\subsubsection{Primary Actors}
+
+\textbf{Field Technicians:}
+\begin{itemize}
+\item \textbf{Role:} Mobile workforce responsible for executing interventions on-site
+\item \textbf{Responsibilities:}
+  \begin{itemize}
+  \item Receive intervention assignments via mobile notifications
+  \item Complete dynamic intervention forms with photos and signatures
+  \item Update intervention status in real-time
+  \item Access intervention history and documentation
+  \end{itemize}
+\item \textbf{Technical Requirements:} Offline-capable mobile application with intuitive form interfaces
+\end{itemize}
+
+\textbf{Supervisors:}
+\begin{itemize}
+\item \textbf{Role:} Field management personnel overseeing technician activities
+\item \textbf{Responsibilities:}
+  \begin{itemize}
+  \item Assign interventions to technicians
+  \item Monitor intervention progress and status
+  \item Review and approve completed interventions
+  \item Generate performance reports
+  \end{itemize}
+\item \textbf{Technical Requirements:} Web dashboard with real-time monitoring and reporting capabilities
+\end{itemize}
+
+\textbf{Coordinators:}
+\begin{itemize}
+\item \textbf{Role:} Administrative staff managing client relationships and project coordination
+\item \textbf{Responsibilities:}
+  \begin{itemize}
+  \item Create and manage intervention requests
+  \item Configure intervention templates
+  \item Manage client and project information
+  \item Generate Excel reports for clients
+  \end{itemize}
+\item \textbf{Technical Requirements:} Web interface for template configuration and report generation
+\end{itemize}
+
+\textbf{System Administrators:}
+\begin{itemize}
+\item \textbf{Role:} IT personnel responsible for system maintenance and user management
+\item \textbf{Responsibilities:}
+  \begin{itemize}
+  \item Manage user accounts and permissions
+  \item Configure system parameters
+  \item Monitor system performance and health
+  \item Perform backup and recovery operations
+  \end{itemize}
+\item \textbf{Technical Requirements:} Administrative web interface with system monitoring tools
+\end{itemize}
+
+\subsubsection{Secondary Stakeholders}
+
+\textbf{Clients (End Customers):}
+\begin{itemize}
+\item \textbf{Impact:} Receive Excel reports as final deliverables
+\item \textbf{Requirements:} Accurate, timely, and well-formatted reports
+\item \textbf{Technical Interface:} No direct system access, receive reports via email or download
+\end{itemize}
+
+\textbf{IT Support Team:}
+\begin{itemize}
+\item \textbf{Responsibilities:} Provide technical support and troubleshooting
+\item \textbf{Requirements:} Comprehensive logging and monitoring capabilities
+\end{itemize}
+
+\subsection{Roles and Permissions Matrix}
+
+The system implements role-based access control (RBAC) with hierarchical permissions:
+
+\begin{table}[H]
+\centering
+\caption{Roles and Permissions Matrix}
+\label{tab:roles_permissions}
+\begin{tabularx}{\textwidth}{|l|X|X|X|X|}
+\hline
+\textbf{Permission} & \textbf{Technician} & \textbf{Supervisor} & \textbf{Coordinator} & \textbf{Admin} \\
+\hline
+View Assigned Interventions & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+Update Intervention Status & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+Complete Intervention Forms & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+Assign Interventions & & \checkmark & \checkmark & \checkmark \\
+\hline
+Approve Interventions & & \checkmark & \checkmark & \checkmark \\
+\hline
+Create Intervention Requests & & & \checkmark & \checkmark \\
+\hline
+Configure Templates & & & \checkmark & \checkmark \\
+\hline
+Generate Reports & & & \checkmark & \checkmark \\
+\hline
+Manage Users & & & & \checkmark \\
+\hline
+System Configuration & & & & \checkmark \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Requirements Identification}
+
+\subsubsection{Functional Requirements}
+
+\textbf{Authentication and Authorization:}
+\begin{enumerate}
+\item \textbf{FR-AUTH-001:} System shall authenticate users with email/password credentials
+\item \textbf{FR-AUTH-002:} System shall implement JWT-based session management
+\item \textbf{FR-AUTH-003:} System shall enforce role-based access control
+\item \textbf{FR-AUTH-004:} System shall support secure password policies
+\end{enumerate}
+
+\textbf{Intervention Management:}
+\begin{enumerate}
+\item \textbf{FR-INT-001:} System shall allow creation of intervention requests with dynamic forms
+\item \textbf{FR-INT-002:} System shall support assignment of interventions to technicians
+\item \textbf{FR-INT-003:} System shall enable real-time status updates
+\item \textbf{FR-INT-004:} System shall support file attachments (photos, documents)
+\item \textbf{FR-INT-005:} System shall implement intervention approval workflow
+\end{enumerate}
+
+\textbf{Template Management:}
+\begin{enumerate}
+\item \textbf{FR-TMP-001:} System shall allow creation of configurable intervention templates
+\item \textbf{FR-TMP-002:} System shall support dynamic form fields with validation rules
+\item \textbf{FR-TMP-003:} System shall enable template versioning and archiving
+\end{enumerate}
+
+\textbf{Reporting:}
+\begin{enumerate}
+\item \textbf{FR-RPT-001:} System shall generate Excel reports from intervention data
+\item \textbf{FR-RPT-002:} System shall support configurable report layouts
+\item \textbf{FR-RPT-003:} System shall enable scheduled and on-demand report generation
+\end{enumerate}
+
+\textbf{Mobile Functionality:}
+\begin{enumerate}
+\item \textbf{FR-MOB-001:} Mobile app shall work offline with data synchronization
+\item \textbf{FR-MOB-002:} Mobile app shall support camera integration for photo capture
+\item \textbf{FR-MOB-003:} Mobile app shall provide push notifications
+\item \textbf{FR-MOB-004:} Mobile app shall support digital signatures
+\end{enumerate}
+
+\subsubsection{Non-Functional Requirements}
+
+\textbf{Performance:}
+\begin{enumerate}
+\item \textbf{NFR-PERF-001:} System shall support 100 concurrent users
+\item \textbf{NFR-PERF-002:} API response time shall be < 2 seconds for 95\% of requests
+\item \textbf{NFR-PERF-003:} Mobile app shall load within 3 seconds on 3G networks
+\end{enumerate}
+
+\textbf{Security:}
+\begin{enumerate}
+\item \textbf{NFR-SEC-001:} All data transmission shall use HTTPS/TLS 1.3
+\item \textbf{NFR-SEC-002:} User passwords shall be hashed with bcrypt
+\item \textbf{NFR-SEC-003:} JWT tokens shall expire within 24 hours
+\item \textbf{NFR-SEC-004:} File uploads shall be scanned for malware
+\end{enumerate}
+
+\textbf{Usability:}
+\begin{enumerate}
+\item \textbf{NFR-USAB-001:} Web interface shall be responsive on desktop and tablet
+\item \textbf{NFR-USAB-002:} Mobile interface shall follow platform design guidelines
+\item \textbf{NFR-USAB-003:} System shall support French language interface
+\end{enumerate}
+
+\textbf{Reliability:}
+\begin{enumerate}
+\item \textbf{NFR-REL-001:} System shall achieve 99.5\% uptime
+\item \textbf{NFR-REL-002:} Data loss shall be prevented through transaction management
+\item \textbf{NFR-REL-003:} System shall provide graceful error handling
+\end{enumerate}
+
+\subsection{Use Cases Identification by Actor}
+
+\subsubsection{Field Technician Use Cases}
+
+\begin{enumerate}
+\item \textbf{UC-TECH-001: Login to System}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Field Technician
+  \item \textbf{Preconditions:} Valid account exists
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Technician enters credentials
+    \item System validates credentials
+    \item System provides access token
+    \item Technician accesses mobile dashboard
+    \end{enumerate}
+  \end{itemize}
+
+\item \textbf{UC-TECH-002: View Assigned Interventions}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Field Technician
+  \item \textbf{Preconditions:} Technician is authenticated
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Technician opens intervention list
+    \item System displays assigned interventions
+    \item Technician can filter by status/date
+    \item Technician selects intervention to view details
+    \end{enumerate}
+  \end{itemize}
+
+\item \textbf{UC-TECH-003: Complete Intervention}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Field Technician
+  \item \textbf{Preconditions:} Intervention assigned to technician
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Technician selects intervention
+    \item System displays dynamic form
+    \item Technician completes form fields
+    \item Technician captures photos/signatures
+    \item Technician submits completed intervention
+    \item System updates status to "Completed"
+    \item System sends notification to supervisor
+    \end{enumerate}
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection{Supervisor Use Cases}
+
+\begin{enumerate}
+\item \textbf{UC-SUP-001: Assign Interventions}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Supervisor
+  \item \textbf{Preconditions:} Pending interventions exist
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Supervisor views pending interventions
+    \item Supervisor selects intervention
+    \item Supervisor assigns to available technician
+    \item System sends notification to technician
+    \item System updates intervention status
+    \end{enumerate}
+  \end{itemize}
+
+\item \textbf{UC-SUP-002: Review Completed Interventions}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Supervisor
+  \item \textbf{Preconditions:} Completed interventions pending approval
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Supervisor views completed interventions
+    \item Supervisor reviews intervention details
+    \item Supervisor approves or rejects intervention
+    \item System updates status accordingly
+    \item System notifies technician of decision
+    \end{enumerate}
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection{Coordinator Use Cases}
+
+\begin{enumerate}
+\item \textbf{UC-COORD-001: Create Intervention Request}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Coordinator
+  \item \textbf{Preconditions:} Client and project exist
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Coordinator selects template
+    \item Coordinator enters client/project details
+    \item Coordinator configures intervention parameters
+    \item Coordinator submits request
+    \item System creates intervention record
+    \end{enumerate}
+  \end{itemize}
+
+\item \textbf{UC-COORD-002: Configure Templates}
+  \begin{itemize}
+  \item \textbf{Primary Actor:} Coordinator
+  \item \textbf{Preconditions:} Coordinator has template permissions
+  \item \textbf{Main Success Scenario:}
+    \begin{enumerate}
+    \item Coordinator accesses template builder
+    \item Coordinator creates new template or edits existing
+    \item Coordinator adds form fields with validation
+    \item Coordinator configures Excel mapping
+    \item Coordinator saves template
+    \end{enumerate}
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Global Use Case Diagrams}
+
+\subsubsection{System-Level Use Case Diagram}
+
+The global use case diagram illustrates the complete system functionality across all actors:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm, auto]
+  % Actors
+  \node[actor] (technician) at (-4, 0) {Field\\Technician};
+  \node[actor] (supervisor) at (-4, -2) {Supervisor};
+  \node[actor] (coordinator) at (-4, -4) {Coordinator};
+  \node[actor] (admin) at (-4, -6) {Administrator};
+
+  % System boundary
+  \node[system] (system) at (2, -3) {RM System};
+
+  % Use cases
+  \node[usecase] (auth) at (2, 1) {User\\Authentication};
+  \node[usecase] (manage_int) at (6, 0) {Manage\\Interventions};
+  \node[usecase] (manage_temp) at (6, -2) {Manage\\Templates};
+  \node[usecase] (reports) at (6, -4) {Generate\\Reports};
+  \node[usecase] (admin_sys) at (6, -6) {System\\Administration};
+
+  % Relationships
+  \draw[->] (technician) -- (auth);
+  \draw[->] (supervisor) -- (auth);
+  \draw[->] (coordinator) -- (auth);
+  \draw[->] (admin) -- (auth);
+
+  \draw[->] (technician) -- (manage_int);
+  \draw[->] (supervisor) -- (manage_int);
+  \draw[->] (coordinator) -- (manage_int);
+
+  \draw[->] (coordinator) -- (manage_temp);
+  \draw[->] (coordinator) -- (reports);
+
+  \draw[->] (admin) -- (admin_sys);
+  \draw[->] (admin) -- (manage_temp);
+  \draw[->] (admin) -- (reports);
+
+\end{tikzpicture}
+\caption{Global Use Case Diagram - RM System}
+\label{fig:global_usecase}
+\end{figure}
+
+\subsubsection{Intervention Management Use Case Diagram}
+
+Detailed use case diagram for the core intervention management functionality:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.5cm, auto]
+  % Actors
+  \node[actor] (technician) at (-3, 0) {Technician};
+  \node[actor] (supervisor) at (-3, -3) {Supervisor};
+
+  % Use cases
+  \node[usecase] (view_int) at (1, 1) {View\\Interventions};
+  \node[usecase] (update_status) at (4, 1) {Update\\Status};
+  \node[usecase] (complete_form) at (7, 1) {Complete\\Form};
+  \node[usecase] (assign_int) at (1, -2) {Assign\\Intervention};
+  \node[usecase] (review_int) at (4, -2) {Review\\Intervention};
+  \node[usecase] (approve_int) at (7, -2) {Approve\\Intervention};
+
+  % Include relationships
+  \draw[->] (view_int) -- (update_status);
+  \draw[->] (update_status) -- (complete_form);
+
+  % Actor relationships
+  \draw[->] (technician) -- (view_int);
+  \draw[->] (technician) -- (update_status);
+  \draw[->] (technician) -- (complete_form);
+
+  \draw[->] (supervisor) -- (assign_int);
+  \draw[->] (supervisor) -- (review_int);
+  \draw[->] (supervisor) -- (approve_int);
+
+  % Extends/includes
+  \draw[->, dashed] (review_int) -- (approve_int);
+  \draw[->, dashed] (assign_int) -- (view_int);
+
+\end{tikzpicture}
+\caption{Intervention Management Use Cases}
+\label{fig:intervention_usecase}
+\end{figure}
+
+\section{Data Model and Domain Analysis}
+
+\subsection{Entity-Relationship Diagram}
+
+The system data model consists of 18 core entities organized around the intervention management domain:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm, auto]
+  % Entities
+  \node[entity] (user) at (0, 4) {User};
+  \node[entity] (role) at (-3, 4) {Role};
+  \node[entity] (client) at (3, 4) {Client};
+  \node[entity] (company) at (6, 4) {Company};
+
+  \node[entity] (projet) at (0, 1) {Projet};
+  \node[entity] (template) at (4, 1) {RapportTemplate};
+
+  \node[entity] (request) at (0, -2) {RapportRequest};
+  \node[entity] (status) at (-3, -2) {Status};
+  \node[entity] (technician) at (3, -2) {Technician};
+
+  \node[entity] (file) at (6, -2) {FileDefinition};
+
+  % Relationships
+  \draw[relationship] (user) -- (role) node[midway, above] {has};
+  \draw[relationship] (client) -- (company) node[midway, above] {belongs to};
+  \draw[relationship] (projet) -- (client) node[midway, right] {for};
+  \draw[relationship] (template) -- (projet) node[midway, left] {belongs to};
+
+  \draw[relationship] (request) -- (projet) node[midway, right] {for};
+  \draw[relationship] (request) -- (template) node[midway, above] {uses};
+  \draw[relationship] (request) -- (status) node[midway, left] {has};
+  \draw[relationship] (request) -- (technician) node[midway, below] {assigned to};
+
+  \draw[relationship] (request) -- (file) node[midway, right] {contains};
+
+\end{tikzpicture}
+\caption{Entity-Relationship Diagram - Core Domain Model}
+\label{fig:erd}
+\end{figure}
+
+\subsubsection{Entity Descriptions}
+
+\textbf{User Entity:}
+\begin{itemize}
+\item Stores authentication and profile information
+\item Links to roles for authorization
+\item Contains contact information and preferences
+\end{itemize}
+
+\textbf{RapportRequest Entity:}
+\begin{itemize}
+\item Central entity representing intervention requests
+\item Contains dynamic form data in JSONB format
+\item Tracks status, assignment, and completion information
+\end{itemize}
+
+\textbf{RapportTemplate Entity:}
+\begin{itemize}
+\item Defines structure for intervention forms
+\item Contains field definitions and validation rules
+\item Includes Excel mapping configuration
+\end{itemize}
+
+\textbf{Status Entity:}
+\begin{itemize}
+\item Defines intervention lifecycle states
+\item Supports workflow transitions
+\item Enables status-based filtering and reporting
+\end{itemize}
+
+\subsection{Global Class Diagram}
+
+The class diagram represents the domain model with relationships and key attributes:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm, auto]
+  % Classes
+  \node[umlclass] (user) at (0, 4) {
+    User\\
+    --------------------\\
+    - id: Long\\
+    - login: String\\
+    - email: String\\
+    - activated: Boolean\\
+    - roles: Set<Role>
+  };
+
+  \node[umlclass] (request) at (4, 4) {
+    RapportRequest\\
+    --------------------\\
+    - id: Long\\
+    - reference: String\\
+    - clientFinal: String\\
+    - reportLineData: JsonNode\\
+    - fileDefinition: JsonNode\\
+    - status: Status\\
+    - technician: User
+  };
+
+  \node[umlclass] (template) at (0, 0) {
+    RapportTemplate\\
+    --------------------\\
+    - id: Long\\
+    - name: String\\
+    - description: String\\
+    - mappingImportJson: JsonNode\\
+    - readAccess: JsonNode\\
+    - projet: Projet
+  };
+
+  \node[umlclass] (status) at (4, 0) {
+    Status\\
+    --------------------\\
+    - id: Long\\
+    - name: String\\
+    - description: String\\
+    - color: String
+  };
+
+  % Relationships
+  \draw[->] (user) -- (request) node[midway, right] {assigned to};
+  \draw[->] (template) -- (request) node[midway, above] {used by};
+  \draw[->] (status) -- (request) node[midway, left] {has};
+
+\end{tikzpicture}
+\caption{Global Class Diagram - Domain Model}
+\label{fig:class_diagram}
+\end{figure}
+
+\subsection{JSONB Data Structures}
+
+The system leverages PostgreSQL JSONB for flexible data storage, enabling dynamic form structures without schema changes.
+
+\subsubsection{ReportLineData Structure}
+
+The reportLineData JSONB column stores dynamic intervention form responses:
+
+\begin{lstlisting}
+{
+  "intervention": {
+    "date": "2024-01-15",
+    "location": "Paris Office",
+    "description": "Network equipment installation"
+  },
+  "equipment": {
+    "type": "Router",
+    "model": "Cisco 2901",
+    "serialNumber": "ABC123456"
+  },
+  "workPerformed": {
+    "tasks": [
+      "Cable installation",
+      "Configuration",
+      "Testing"
+    ],
+    "hoursSpent": 4.5,
+    "materialsUsed": [
+      {
+        "item": "Ethernet cable",
+        "quantity": 50,
+        "unit": "meters"
+      }
+    ]
+  },
+  "photos": [
+    {
+      "filename": "installation_001.jpg",
+      "description": "Before installation",
+      "timestamp": "2024-01-15T09:00:00Z"
+    }
+  ],
+  "signature": {
+    "technicianSignature": "base64_encoded_image",
+    "clientSignature": "base64_encoded_image",
+    "timestamp": "2024-01-15T14:30:00Z"
+  }
+}
+\end{lstlisting}
+
+\subsubsection{ConfigMappingJson Structure}
+
+The mappingImportJson in RapportTemplate defines Excel report generation rules:
+
+\begin{lstlisting}
+{
+  "excelMapping": {
+    "sheetName": "Intervention Report",
+    "columns": [
+      {
+        "header": "Reference",
+        "jsonPath": "$.reference",
+        "column": "A",
+        "dataType": "string"
+      },
+      {
+        "header": "Date",
+        "jsonPath": "$.intervention.date",
+        "column": "B",
+        "dataType": "date",
+        "format": "DD/MM/YYYY"
+      },
+      {
+        "header": "Technician",
+        "jsonPath": "$.technician.name",
+        "column": "C",
+        "dataType": "string"
+      },
+      {
+        "header": "Hours Spent",
+        "jsonPath": "$.workPerformed.hoursSpent",
+        "column": "D",
+        "dataType": "number",
+        "format": "0.00"
+      }
+    ]
+  },
+  "styling": {
+    "headerStyle": {
+      "font": {"bold": true, "color": "FFFFFF"},
+      "fill": {"color": "4F81BD"}
+    },
+    "dataStyle": {
+      "font": {"color": "000000"},
+      "border": {"style": "thin"}
+    }
+  }
+}
+\end{lstlisting}
+
+\subsubsection{Access Control Structures}
+
+The readAccess JSONB column defines template visibility permissions:
+
+\begin{lstlisting}
+{
+  "permissions": {
+    "roles": ["ROLE_COORDINATOR", "ROLE_SUPERVISOR"],
+    "users": ["user123", "user456"],
+    "companies": ["company001"],
+    "projects": ["project001", "project002"]
+  },
+  "restrictions": {
+    "denyRoles": [],
+    "denyUsers": [],
+    "validFrom": "2024-01-01",
+    "validUntil": "2024-12-31"
+  }
+}
+\end{lstlisting}
+
+\section{Interface Prototyping}
+
+\subsection{Web Application Prototypes (Figma)}
+
+The web application prototypes were developed using Figma, focusing on responsive design and intuitive user experience.
+
+\subsubsection{Dashboard Layout}
+
+The main dashboard provides an overview of system status and key metrics:
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.8\textwidth}{
+\textbf{Dashboard Prototype Features:}
+\begin{itemize}
+\item Real-time intervention status overview
+\item Quick action buttons for common tasks
+\item Recent activity feed
+\item Performance metrics widgets
+\item Responsive grid layout for different screen sizes
+\end{itemize}
+}}
+\caption{Web Dashboard Prototype - Key Features}
+\label{fig:dashboard_proto}
+\end{figure}
+
+\subsubsection{Intervention Management Screens}
+
+The intervention management interface supports the complete lifecycle:
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.8\textwidth}{
+\textbf{Intervention Management Features:}
+\begin{itemize}
+\item Filterable intervention list with status indicators
+\item Bulk assignment capabilities
+\item Quick status update actions
+\item Detailed intervention view with timeline
+\item File attachment management
+\end{itemize}
+}}
+\caption{Intervention Management Prototype - Features}
+\label{fig:intervention_proto}
+\end{figure}
+
+\subsubsection{Template Builder Interface}
+
+The template builder provides a visual interface for creating dynamic forms:
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.8\textwidth}{
+\textbf{Template Builder Features:}
+\begin{itemize}
+\item Drag-and-drop form field placement
+\item Field type selection (text, number, date, file, etc.)
+\item Validation rule configuration
+\item Excel mapping visualization
+\item Preview mode for form testing
+\end{itemize}
+}}
+\caption{Template Builder Prototype - Features}
+\label{fig:template_proto}
+\end{figure}
+
+\subsection{Mobile Application Prototypes (Figma)}
+
+The mobile application prototypes follow platform-specific design guidelines while maintaining consistent functionality.
+
+\subsubsection{Login and Authentication}
+
+Mobile-first authentication design with biometric support:
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.8\textwidth}{
+\textbf{Mobile Login Features:}
+\begin{itemize}
+\item Email/password authentication
+\item Biometric authentication (fingerprint/face)
+\item Remember me functionality
+\item Offline mode indicator
+\item Error handling with clear messaging
+\end{itemize}
+}}
+\caption{Mobile Login Prototype - Features}
+\label{fig:mobile_login}
+\end{figure}
+
+\subsubsection{Dynamic Form Interface}
+
+The core mobile functionality centers on dynamic form completion:
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.8\textwidth}{
+\textbf{Dynamic Form Features:}
+\begin{itemize}
+\item Conditional field display based on previous answers
+\item Camera integration for photo capture
+\item GPS location capture
+\item Digital signature pad
+\item Offline form saving and sync
+\end{itemize}
+}}
+\caption{Mobile Form Interface Prototype - Features}
+\label{fig:mobile_form}
+\end{figure}
+
+\subsubsection{Status Tracking and Notifications}
+
+Real-time status updates and push notification management:
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.8\textwidth}{
+\textbf{Status Tracking Features:}
+\begin{itemize}
+\item Real-time status updates
+\item Push notification history
+\item Offline status queue
+\item Intervention timeline view
+\item Quick status change actions
+\end{itemize}
+}}
+\caption{Mobile Status Tracking Prototype - Features}
+\label{fig:mobile_status}
+\end{figure}
+
+\subsection{UI/UX Design Principles}
+
+\subsubsection{Design System}
+
+The application follows a consistent design system across all platforms:
+
+\textbf{Color Palette:}
+\begin{itemize}
+\item \textbf{Primary:} Blue (\#007bff) for primary actions
+\item \textbf{Secondary:} Gray (\#6c757d) for secondary elements
+\item \textbf{Success:} Green (\#28a745) for positive states
+\item \textbf{Warning:} Orange (\#ffc107) for warnings
+\item \textbf{Danger:} Red (\#dc3545) for errors
+\end{itemize}
+
+\textbf{Typography:}
+\begin{itemize}
+\item \textbf{Primary Font:} Roboto for web and mobile
+\item \textbf{Headings:} Bold, 24-32px for H1, decreasing by 4px per level
+\item \textbf{Body Text:} Regular, 14-16px for readability
+\item \textbf{Labels:} Medium weight, 12-14px for form elements
+\end{itemize}
+
+\subsubsection{Responsive Design Principles}
+
+\textbf{Breakpoints:}
+\begin{itemize}
+\item \textbf{Mobile:} < 768px - Single column, stacked layout
+\item \textbf{Tablet:} 768px - 992px - Two column layout where appropriate
+\item \textbf{Desktop:} > 992px - Multi-column layouts with sidebar navigation
+\end{itemize}
+
+\textbf{Adaptive Components:}
+\begin{itemize}
+\item Navigation transforms from hamburger menu to sidebar
+\item Tables become cards on mobile devices
+\item Form layouts stack vertically on small screens
+\item Touch targets meet 44px minimum size requirements
+\end{itemize}
+
+\subsubsection{Accessibility Considerations}
+
+\textbf{WCAG 2.1 AA Compliance:}
+\begin{itemize}
+\item \textbf{Color Contrast:} Minimum 4.5:1 ratio for text
+\item \textbf{Keyboard Navigation:} All interactive elements keyboard accessible
+\item \textbf{Screen Reader Support:} Proper ARIA labels and semantic HTML
+\item \textbf{Focus Indicators:} Visible focus outlines for keyboard users
+\item \textbf{Alt Text:} Descriptive text for all images and icons
+\end{itemize}
+
+\subsubsection{Offline Mode Design}
+
+\textbf{Offline Indicators:}
+\begin{itemize}
+\item \textbf{Status Bar:} Clear online/offline status indication
+\item \textbf{Action States:} Disabled states for online-only features
+\item \textbf{Sync Indicators:} Visual feedback for data synchronization
+\item \textbf{Queue Management:} View pending actions and sync status
+\end{itemize}
+
+\textbf{Progressive Web App Features:}
+\begin{itemize}
+\item \textbf{Service Worker:} Background sync and caching
+\item \textbf{App Shell:} Instant loading skeleton screens
+\item \textbf{Install Prompt:} Native app-like installation
+\end{itemize}
+
+\section{Project Management with SCRUM}
+
+\subsection{Team Roles}
+
+\subsubsection{SCRUM Master}
+
+\textbf{Responsibilities:}
+\begin{itemize}
+\item Facilitate SCRUM ceremonies (planning, daily standup, review, retrospective)
+\item Remove impediments and blockers
+\item Coach team on SCRUM practices
+\item Ensure process compliance and continuous improvement
+\item Track sprint progress and burndown charts
+\end{itemize}
+
+\subsubsection{Product Owner}
+
+\textbf{Responsibilities:}
+\begin{itemize}
+\item Define and prioritize product backlog items
+\item Accept or reject work results
+\item Ensure team understands requirements
+\item Represent stakeholder interests
+\item Make decisions on scope and priorities
+\end{itemize}
+
+\subsubsection{Development Team}
+
+\textbf{Composition:}
+\begin{enumerate}
+\item \textbf{Backend Developer:} Spring Boot, JHipster, PostgreSQL
+\item \textbf{Frontend Developer:} Angular, TypeScript, HTML/CSS
+\item \textbf{Mobile Developer:} Flutter, Dart, Firebase
+\item \textbf{QA Engineer:} Testing, quality assurance
+\end{enumerate}
+
+\textbf{Characteristics:}
+\begin{itemize}
+\item Self-organizing and cross-functional
+\item Collectively responsible for sprint commitments
+\item No titles or sub-teams within the development team
+\end{itemize}
+
+\subsection{Product Backlog}
+
+\subsubsection{Backlog Structure}
+
+The product backlog is organized hierarchically:
+
+\textbf{Epics:}
+\begin{enumerate}
+\item \textbf{Authentication \& Security:} User management and access control
+\item \textbf{Intervention Management:} Core intervention lifecycle
+\item \textbf{Template System:} Dynamic form configuration
+\item \textbf{Reporting System:} Excel report generation
+\item \textbf{Mobile Application:} Offline-capable mobile client
+\end{enumerate}
+
+\textbf{User Stories Format:}
+\begin{itemize}
+\item \textbf{Format:} "As a [type of user], I want [some goal] so that [some reason]"
+\item \textbf{Acceptance Criteria:} Clear, testable conditions for completion
+\item \textbf{Story Points:} Relative complexity estimation (1, 2, 3, 5, 8, 13)
+\item \textbf{Priority:} Must have, Should have, Could have, Won't have
+\end{itemize}
+
+\subsubsection{Example User Stories}
+
+\textbf{Authentication Epic:}
+\begin{enumerate}
+\item \textbf{Story:} As a user, I want to login with email and password so that I can access the system securely
+  \begin{itemize}
+  \item \textbf{Acceptance Criteria:}
+    \begin{itemize}
+    \item Valid credentials grant access
+    \item Invalid credentials show error message
+    \item JWT token is generated and returned
+    \item Token expires after 24 hours
+    \end{itemize}
+  \item \textbf{Story Points:} 5
+  \end{itemize}
+
+\item \textbf{Story:} As a system, I want to validate JWT tokens so that I can ensure authenticated access
+  \begin{itemize}
+  \item \textbf{Acceptance Criteria:}
+    \begin{itemize}
+    \item Valid tokens allow API access
+    \item Expired tokens are rejected
+    \item Invalid tokens return 401 error
+    \item Token refresh is supported
+    \end{itemize}
+  \item \textbf{Story Points:} 3
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Sprint Planning Approach}
+
+\subsubsection{Velocity Calculation}
+
+\textbf{Initial Velocity:}
+\begin{itemize}
+\item Sprint 1: 50 story points (learning and setup sprint)
+\item Sprint 2: 45 story points (adjusted based on Sprint 1 performance)
+\item Sprint 3-5: 55 story points (optimal velocity after ramp-up)
+\end{itemize}
+
+\textbf{Velocity Factors:}
+\begin{itemize}
+\item Team capacity (working hours per sprint)
+\item Story point accuracy and calibration
+\item Technical debt and refactoring needs
+\item External dependencies and blockers
+\end{itemize}
+
+\subsubsection{Sprint Capacity Planning}
+
+\textbf{Team Capacity Calculation:}
+\begin{itemize}
+\item \textbf{Team Size:} 4 developers (Backend, Frontend, Mobile, QA)
+\item \textbf{Sprint Duration:} 10 working days
+\item \textbf{Available Hours:} 6 hours/day  10 days  4 developers = 240 hours
+\item \textbf{Effective Capacity:} 240 hours  0.7 (70\% efficiency) = 168 hours
+\item \textbf{Story Points per Hour:} Based on historical data and calibration
+\end{itemize}
+
+\subsubsection{Release Planning}
+
+\textbf{Release Milestones:}
+\begin{enumerate}
+\item \textbf{Sprint 1:} Foundation and authentication (MVP core)
+\item \textbf{Sprint 2:} Intervention management and templates
+\item \textbf{Sprint 3:} Mobile application and offline support
+\item \textbf{Sprint 4:} Reporting system and Excel generation
+\item \textbf{Sprint 5:} Production deployment and optimization
+\end{enumerate}
+
+\textbf{Definition of Done:}
+\begin{itemize}
+\item Code written and unit tested
+\item Code reviewed and approved
+\item Automated tests passing
+\item Documentation updated
+\item Acceptance criteria met
+\item No critical bugs
+\item Deployed to staging environment
+\end{itemize}
+
+\section{Conclusion}
+
+This chapter has established the comprehensive requirements foundation for the RM - Report Manager project. The analysis phase identified key stakeholders, their needs, and the functional requirements that drive the system design. The use case modeling provides clear understanding of system interactions, while the data model establishes the domain structure.
+
+The prototyping work validates the user interface concepts and ensures usability considerations are addressed from the earliest stages. The SCRUM framework provides the project management structure to deliver these requirements iteratively.
+
+The requirements specification serves as the contract between stakeholders and the development team, ensuring that all subsequent development work aligns with business objectives and user needs. The modular approach to requirements allows for flexibility while maintaining traceability throughout the development lifecycle.
+
+The following chapters will detail how these requirements are implemented through the five development sprints, demonstrating the transformation from specification to working software.
